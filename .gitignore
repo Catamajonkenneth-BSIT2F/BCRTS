@@ -22,3 +22,7 @@ lerna-debug.log*
 # temp directory
 .temp
 .tmp
+BCRTS-Architecture.txt
+final-structure.txt
+*UDE.md
+barangay-api-docs.html
