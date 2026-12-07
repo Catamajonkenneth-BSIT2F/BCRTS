@@ -1,0 +1,1525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>BCRTS API Documentation</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-hover: #f1f5f9;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #1e3a8a;
+    --primary-light: #eff6ff;
+    --primary-text: #1d4ed8;
+    --accent: #2563eb;
+    --success-bg: #ecfdf5;
+    --success-text: #047857;
+    --success-border: #a7f3d0;
+    --warning-bg: #fffbeb;
+    --warning-text: #b45309;
+    --warning-border: #fde68a;
+    --danger-bg: #fef2f2;
+    --danger-text: #b91c1c;
+    --danger-border: #fecaca;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --code-comment: #94a3b8;
+    --code-key: #38bdf8;
+    --code-string: #34d399;
+    --code-number: #fbbf24;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b0f19;
+      --surface: #131d31;
+      --surface-hover: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #3b82f6;
+      --primary-light: #1e293b;
+      --primary-text: #60a5fa;
+      --accent: #60a5fa;
+      --success-bg: #064e3b;
+      --success-text: #34d399;
+      --success-border: #047857;
+      --warning-bg: #78350f;
+      --warning-text: #fbbf24;
+      --warning-border: #b45309;
+      --danger-bg: #7f1d1d;
+      --danger-text: #fca5a5;
+      --danger-border: #b91c1c;
+      --code-bg: #020617;
+      --code-text: #f8fafc;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0b0f19;
+    --surface: #131d31;
+    --surface-hover: #1e293b;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #1e293b;
+    --primary: #3b82f6;
+    --primary-light: #1e293b;
+    --primary-text: #60a5fa;
+    --accent: #60a5fa;
+    --success-bg: #064e3b;
+    --success-text: #34d399;
+    --success-border: #047857;
+    --warning-bg: #78350f;
+    --warning-text: #fbbf24;
+    --warning-border: #b45309;
+    --danger-bg: #7f1d1d;
+    --danger-text: #fca5a5;
+    --danger-border: #b91c1c;
+    --code-bg: #020617;
+    --code-text: #f8fafc;
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-top: max(16px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
+    line-height: 1.5;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto 2rem auto;
+    padding: 2.5rem 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.025em;
+  }
+
+  .badge-group {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 9999px;
+  }
+
+  .badge-primary { background: var(--primary-light); color: var(--primary-text); border: 1px solid var(--primary); }
+  .badge-success { background: var(--success-bg); color: var(--success-text); border: 1px solid var(--success-border); }
+
+  p.subtitle {
+    color: var(--text-muted);
+    font-size: 1.125rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .meta-item {
+    font-size: 0.875rem;
+  }
+
+  .meta-item strong {
+    color: var(--text);
+    display: block;
+    margin-bottom: 0.125rem;
+  }
+
+  .meta-item span {
+    color: var(--text-muted);
+  }
+
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .controls-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    background: var(--surface);
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 280px;
+    position: relative;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 2.5rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  .search-box input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .tab-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+  }
+
+  .section-heading {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 2rem 0 1rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text);
+  }
+
+  .endpoint-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+    transition: box-shadow 0.2s;
+  }
+
+  .endpoint-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .endpoint-header {
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .endpoint-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .method {
+    padding: 0.35rem 0.75rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border-radius: 6px;
+    text-transform: uppercase;
+  }
+
+  .method-get { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+  .method-post { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+  .method-patch { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .method-delete { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .method-get { background: #1e3a8a; color: #bfdbfe; border: 1px solid #2563eb; }
+    :root:not([data-theme="light"]) .method-post { background: #064e3b; color: #a7f3d0; border: 1px solid #059669; }
+    :root:not([data-theme="light"]) .method-patch { background: #78350f; color: #fde68a; border: 1px solid #d97706; }
+    :root:not([data-theme="light"]) .method-delete { background: #7f1d1d; color: #fecaca; border: 1px solid #dc2626; }
+  }
+
+  .path {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .access-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .endpoint-body {
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 900px) {
+    .endpoint-body {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .endpoint-info-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .endpoint-code-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .desc {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .param-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+  }
+
+  .param-table th, .param-table td {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .param-table th {
+    color: var(--text-muted);
+    font-weight: 600;
+    background: var(--bg);
+  }
+
+  .param-name {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .code-block-wrapper {
+    position: relative;
+    background: var(--code-bg);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--code-comment);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .copy-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #e2e8f0;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .copy-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  pre {
+    padding: 1rem;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--code-text);
+  }
+
+  .json-key { color: var(--code-key); }
+  .json-string { color: var(--code-string); }
+  .json-number { color: var(--code-number); }
+
+  .status-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    margin-right: 0.5rem;
+  }
+
+  .status-200 { background: #dbeafe; color: #1e40af; }
+  .status-201 { background: #dcfce7; color: #166534; }
+  .status-204 { background: #f3f4f6; color: #374151; }
+  .status-400 { background: #fef3c7; color: #92400e; }
+  .status-401 { background: #fee2e2; color: #991b1b; }
+  .status-403 { background: #fee2e2; color: #991b1b; }
+  .status-404 { background: #fee2e2; color: #991b1b; }
+  .status-409 { background: #fee2e2; color: #991b1b; }
+
+  footer {
+    max-width: 1200px;
+    margin: 4rem auto 2rem auto;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    border-top: 1px solid var(--border);
+    padding-top: 2rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>BCRTS API Documentation</h1>
+    <div class="badge-group">
+      <span class="badge badge-primary">NestJS v12</span>
+      <span class="badge badge-primary">TypeORM & MySQL</span>
+      <span class="badge badge-success">27 REST Endpoints</span>
+    </div>
+  </div>
+  <p class="subtitle">Complete API Reference, Headers, Request Payloads, Success/Error Responses, and RBAC Security Rules for the Barangay Document Request and Tracking System.</p>
+  <div class="meta-grid">
+    <div class="meta-item">
+      <strong>Base URL</strong>
+      <span>http://localhost:3000/api/v1</span>
+    </div>
+    <div class="meta-item">
+      <strong>Authentication</strong>
+      <span>Bearer JWT (1-hour expiry)</span>
+    </div>
+    <div class="meta-item">
+      <strong>Interactive Docs</strong>
+      <span>Swagger UI at /docs</span>
+    </div>
+    <div class="meta-item">
+      <strong>Data Format</strong>
+      <span>JSON (UTF-8)</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="controls-bar">
+    <div class="search-box">
+      <svg class="search-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+      </svg>
+      <input type="text" id="searchInput" placeholder="Search endpoints by path, method, or description...">
+    </div>
+    <div class="filter-tabs">
+      <button class="tab-btn active" data-filter="all">All (27)</button>
+      <button class="tab-btn" data-filter="auth">Auth (3)</button>
+      <button class="tab-btn" data-filter="users">Users (5)</button>
+      <button class="tab-btn" data-filter="document-types">Doc Types (5)</button>
+      <button class="tab-btn" data-filter="document-requests">Requests (5)</button>
+      <button class="tab-btn" data-filter="history">History (3)</button>
+      <button class="tab-btn" data-filter="notifications">Notifications (6)</button>
+    </div>
+  </div>
+
+  <!-- AUTH MODULE -->
+  <div class="module-group" data-module="auth">
+    <h2 class="section-heading">Authentication Module</h2>
+
+    <!-- 1. Register -->
+    <div class="endpoint-card" data-search="/api/v1/auth/register post register resident signup">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-post">POST</span>
+          <span class="path">/auth/register</span>
+          <span class="access-badge">Public</span>
+        </div>
+        <div><span class="status-badge status-201">201 Created</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Registers a new resident account. Automatically assigns the 'Resident' role and hashes the password using bcrypt (12 rounds).</p>
+          <div>
+            <strong>Headers:</strong>
+            <table class="param-table">
+              <tr><th>Header</th><th>Type</th><th>Description</th></tr>
+              <tr><td class="param-name">Content-Type</td><td>string</td><td>application/json</td></tr>
+            </table>
+          </div>
+          <div>
+            <strong>Request Body DTO (RegisterDto):</strong>
+            <table class="param-table">
+              <tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+              <tr><td class="param-name">fullName</td><td>string</td><td>Required, max 100 chars</td></tr>
+              <tr><td class="param-name">email</td><td>string</td><td>Valid email, unique, max 150 chars</td></tr>
+              <tr><td class="param-name">password</td><td>string</td><td>Min 12, max 72 chars</td></tr>
+              <tr><td class="param-name">contactNumber</td><td>string</td><td>Optional, max 20 chars</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Request Example</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"fullName"</span>: <span class="json-string">"Juan Dela Cruz"</span>,
+  <span class="json-key">"email"</span>: <span class="json-string">"juan@example.com"</span>,
+  <span class="json-key">"password"</span>: <span class="json-string">"DemoPassword123!"</span>,
+  <span class="json-key">"contactNumber"</span>: <span class="json-string">"09123456789"</span>
+}</code></pre>
+          </div>
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Success Response (201 Created)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"userId"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"fullName"</span>: <span class="json-string">"Juan Dela Cruz"</span>,
+  <span class="json-key">"email"</span>: <span class="json-string">"juan@example.com"</span>,
+  <span class="json-key">"role"</span>: <span class="json-string">"Resident"</span>,
+  <span class="json-key">"contactNumber"</span>: <span class="json-string">"09123456789"</span>,
+  <span class="json-key">"createdAt"</span>: <span class="json-string">"2026-11-27T09:00:00Z"</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Login -->
+    <div class="endpoint-card" data-search="/api/v1/auth/login post login authenticate jwt">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-post">POST</span>
+          <span class="path">/auth/login</span>
+          <span class="access-badge">Public</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Authenticates user credentials and returns a signed JWT access token valid for 1 hour.</p>
+          <div>
+            <strong>Request Body DTO (LoginDto):</strong>
+            <table class="param-table">
+              <tr><th>Field</th><th>Type</th><th>Validation</th></tr>
+              <tr><td class="param-name">email</td><td>string</td><td>Valid email required</td></tr>
+              <tr><td class="param-name">password</td><td>string</td><td>Required password</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Success Response (200 OK)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"accessToken"</span>: <span class="json-string">"eyJhbGciOiJIUzI1NiIsIn..."</span>,
+  <span class="json-key">"tokenType"</span>: <span class="json-string">"Bearer"</span>,
+  <span class="json-key">"expiresIn"</span>: <span class="json-number">3600</span>,
+  <span class="json-key">"user"</span>: {
+    <span class="json-key">"userId"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"fullName"</span>: <span class="json-string">"Juan Dela Cruz"</span>,
+    <span class="json-key">"email"</span>: <span class="json-string">"juan@example.com"</span>,
+    <span class="json-key">"role"</span>: <span class="json-string">"Resident"</span>
+  }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Get Me -->
+    <div class="endpoint-card" data-search="/api/v1/auth/me get profile current user">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-get">GET</span>
+          <span class="path">/auth/me</span>
+          <span class="access-badge">Authenticated</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Retrieves the profile of the currently authenticated user from their JWT.</p>
+          <div>
+            <strong>Headers:</strong>
+            <table class="param-table">
+              <tr><th>Header</th><th>Value</th></tr>
+              <tr><td class="param-name">Authorization</td><td>Bearer &lt;token&gt;</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Success Response (200 OK)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"userId"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"fullName"</span>: <span class="json-string">"Juan Dela Cruz"</span>,
+  <span class="json-key">"email"</span>: <span class="json-string">"juan@example.com"</span>,
+  <span class="json-key">"role"</span>: <span class="json-string">"Resident"</span>,
+  <span class="json-key">"contactNumber"</span>: <span class="json-string">"09123456789"</span>,
+  <span class="json-key">"createdAt"</span>: <span class="json-string">"2026-11-27T09:00:00Z"</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- USERS MODULE -->
+  <div class="module-group" data-module="users">
+    <h2 class="section-heading">Users Module</h2>
+
+    <!-- 4. Get Users -->
+    <div class="endpoint-card" data-search="/api/v1/users get list all users admin">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-get">GET</span>
+          <span class="path">/users</span>
+          <span class="access-badge">Admin</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Retrieves all user accounts in the system. Restricted to administrators.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Success Response (200 OK)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>[
+  {
+    <span class="json-key">"userId"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"fullName"</span>: <span class="json-string">"Admin User"</span>,
+    <span class="json-key">"email"</span>: <span class="json-string">"admin@example.com"</span>,
+    <span class="json-key">"role"</span>: <span class="json-string">"Admin"</span>,
+    <span class="json-key">"contactNumber"</span>: <span class="json-string">"09111111111"</span>,
+    <span class="json-key">"createdAt"</span>: <span class="json-string">"2026-11-27T08:00:00Z"</span>
+  }
+]</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Get User by ID -->
+    <div class="endpoint-card" data-search="/api/v1/users/{id} get retrieve single user owner admin">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-get">GET</span>
+          <span class="path">/users/{id}</span>
+          <span class="access-badge">Owner or Admin</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Retrieves a specific user account by ID. Residents can only view their own profile.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Success Response (200 OK)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"userId"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"fullName"</span>: <span class="json-string">"Juan Dela Cruz"</span>,
+  <span class="json-key">"email"</span>: <span class="json-string">"juan@example.com"</span>,
+  <span class="json-key">"role"</span>: <span class="json-string">"Resident"</span>,
+  <span class="json-key">"contactNumber"</span>: <span class="json-string">"09123456789"</span>,
+  <span class="json-key">"createdAt"</span>: <span class="json-string">"2026-11-27T09:00:00Z"</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Create User -->
+    <div class="endpoint-card" data-search="/api/v1/users post create staff admin account">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-post">POST</span>
+          <span class="path">/users</span>
+          <span class="access-badge">Admin</span>
+        </div>
+        <div><span class="status-badge status-201">201 Created</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Allows an administrator to create authorized staff or admin accounts directly.</p>
+          <div>
+            <strong>Request Body DTO (CreateUserDto):</strong>
+            <table class="param-table">
+              <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+              <tr><td class="param-name">fullName</td><td>string</td><td>Required</td></tr>
+              <tr><td class="param-name">email</td><td>string</td><td>Unique email</td></tr>
+              <tr><td class="param-name">password</td><td>string</td><td>Min 12 chars</td></tr>
+              <tr><td class="param-name">role</td><td>Role</td><td>Resident, Staff, Admin</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Request Example</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"fullName"</span>: <span class="json-string">"Barangay Staff One"</span>,
+  <span class="json-key">"email"</span>: <span class="json-string">"staff@example.com"</span>,
+  <span class="json-key">"password"</span>: <span class="json-string">"StaffPassword123!"</span>,
+  <span class="json-key">"role"</span>: <span class="json-string">"Staff"</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Update User -->
+    <div class="endpoint-card" data-search="/api/v1/users/{id} patch update user profile">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-patch">PATCH</span>
+          <span class="path">/users/{id}</span>
+          <span class="access-badge">Owner or Admin</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Updates permitted user profile fields. Residents cannot alter their own role.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Request Example</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"contactNumber"</span>: <span class="json-string">"09987654321"</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Delete User -->
+    <div class="endpoint-card" data-search="/api/v1/users/{id} delete remove user admin">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-delete">DELETE</span>
+          <span class="path">/users/{id}</span>
+          <span class="access-badge">Admin</span>
+        </div>
+        <div><span class="status-badge status-204">204 No Content</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Deletes an eligible user account. Returns 409 Conflict if the user is referenced by requests or history.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>// 204 No Content (Empty body)</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCUMENT TYPES MODULE -->
+  <div class="module-group" data-module="document-types">
+    <h2 class="section-heading">Document Types Module</h2>
+
+    <!-- 9. Get Document Types -->
+    <div class="endpoint-card" data-search="/api/v1/document-types get list document types available">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-get">GET</span>
+          <span class="path">/document-types</span>
+          <span class="access-badge">Authenticated</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Retrieves document types. Residents receive only available types; Staff and Admin view all types.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Success Response (200 OK)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>[
+  {
+    <span class="json-key">"documentTypeId"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"documentName"</span>: <span class="json-string">"Barangay Clearance"</span>,
+    <span class="json-key">"description"</span>: <span class="json-string">"Barangay clearance for applicable purposes."</span>,
+    <span class="json-key">"isAvailable"</span>: <span class="json-string">true</span>
+  }
+]</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. Get Document Type by ID -->
+    <div class="endpoint-card" data-search="/api/v1/document-types/{id} get single document type">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-get">GET</span>
+          <span class="path">/document-types/{id}</span>
+          <span class="access-badge">Authenticated</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Retrieves a single document type by ID.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Success Response (200 OK)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"documentTypeId"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"documentName"</span>: <span class="json-string">"Barangay Clearance"</span>,
+  <span class="json-key">"description"</span>: <span class="json-string">"Barangay clearance for applicable purposes."</span>,
+  <span class="json-key">"isAvailable"</span>: <span class="json-string">true</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 11. Create Document Type -->
+    <div class="endpoint-card" data-search="/api/v1/document-types post create document type staff admin">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-post">POST</span>
+          <span class="path">/document-types</span>
+          <span class="access-badge">Staff or Admin</span>
+        </div>
+        <div><span class="status-badge status-201">201 Created</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Creates a new document type available for resident requests.</p>
+          <div>
+            <strong>Request Body DTO (CreateDocumentTypeDto):</strong>
+            <table class="param-table">
+              <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+              <tr><td class="param-name">documentName</td><td>string</td><td>Unique, max 100 chars</td></tr>
+              <tr><td class="param-name">description</td><td>string</td><td>Optional, max 255 chars</td></tr>
+              <tr><td class="param-name">isAvailable</td><td>boolean</td><td>Default true</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Request Example</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"documentName"</span>: <span class="json-string">"Certificate of Residency"</span>,
+  <span class="json-key">"description"</span>: <span class="json-string">"Certification of residency in barangay."</span>,
+  <span class="json-key">"isAvailable"</span>: <span class="json-string">true</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12. Update Document Type -->
+    <div class="endpoint-card" data-search="/api/v1/document-types/{id} patch update document type">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-patch">PATCH</span>
+          <span class="path">/document-types/{id}</span>
+          <span class="access-badge">Staff or Admin</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Updates document type details or availability status (e.g., setting isAvailable to false).</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Request Example</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"isAvailable"</span>: <span class="json-string">false</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 13. Delete Document Type -->
+    <div class="endpoint-card" data-search="/api/v1/document-types/{id} delete remove document type admin">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-delete">DELETE</span>
+          <span class="path">/document-types/{id}</span>
+          <span class="access-badge">Admin</span>
+        </div>
+        <div><span class="status-badge status-204">204 No Content</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Deletes an unused document type. Returns 409 Conflict if referenced by existing document requests.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>// 204 No Content</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCUMENT REQUESTS MODULE -->
+  <div class="module-group" data-module="document-requests">
+    <h2 class="section-heading">Document Requests Module</h2>
+
+    <!-- 14. Get Document Requests -->
+    <div class="endpoint-card" data-search="/api/v1/document-requests get list requests status filter">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-get">GET</span>
+          <span class="path">/document-requests</span>
+          <span class="access-badge">Authenticated (Scoped)</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Retrieves document requests. Residents receive only their own requests; Staff and Admin receive all requests. Supports filtering by query parameter (?status=Pending).</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Success Response (200 OK)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>[
+  {
+    <span class="json-key">"requestId"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"userId"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"documentTypeId"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"purpose"</span>: <span class="json-string">"Employment"</span>,
+    <span class="json-key">"requestDate"</span>: <span class="json-string">"2026-11-27T09:15:00Z"</span>,
+    <span class="json-key">"status"</span>: <span class="json-string">"Pending"</span>,
+    <span class="json-key">"remarks"</span>: <span class="json-string">null</span>
+  }
+]</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 15. Get Document Request by ID -->
+    <div class="endpoint-card" data-search="/api/v1/document-requests/{id} get single request details">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-get">GET</span>
+          <span class="path">/document-requests/{id}</span>
+          <span class="access-badge">Owner, Staff, Admin</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Retrieves an individual document request by ID with ownership checks.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Success Response (200 OK)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"requestId"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"userId"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"documentTypeId"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"purpose"</span>: <span class="json-string">"Employment"</span>,
+  <span class="json-key">"requestDate"</span>: <span class="json-string">"2026-11-27T09:15:00Z"</span>,
+  <span class="json-key">"status"</span>: <span class="json-string">"Pending"</span>,
+  <span class="json-key">"remarks"</span>: <span class="json-string">null</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 16. Submit Document Request -->
+    <div class="endpoint-card" data-search="/api/v1/document-requests post submit resident document request">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-post">POST</span>
+          <span class="path">/document-requests</span>
+          <span class="access-badge">Resident</span>
+        </div>
+        <div><span class="status-badge status-201">201 Created</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Allows a resident to submit a new document request. Automatically assigns userId from JWT, sets status to Pending, and generates initial status history and notification records in a database transaction.</p>
+          <div>
+            <strong>Request Body DTO (CreateDocumentRequestDto):</strong>
+            <table class="param-table">
+              <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+              <tr><td class="param-name">documentTypeId</td><td>number</td><td>Must be available</td></tr>
+              <tr><td class="param-name">purpose</td><td>string</td><td>Required, max 255 chars</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Request Example</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"documentTypeId"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"purpose"</span>: <span class="json-string">"Employment requirement"</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 17. Update Request Status -->
+    <div class="endpoint-card" data-search="/api/v1/document-requests/{id} patch update request status staff admin">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-patch">PATCH</span>
+          <span class="path">/document-requests/{id}</span>
+          <span class="access-badge">Staff or Admin</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Updates request status enforcing state machine transitions (Pending -> Processing -> Approved -> Released). Automatically records status history and creates notification.</p>
+          <div>
+            <strong>Request Body DTO (UpdateDocumentRequestDto):</strong>
+            <table class="param-table">
+              <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+              <tr><td class="param-name">status</td><td>RequestStatus</td><td>Valid next status</td></tr>
+              <tr><td class="param-name">remarks</td><td>string</td><td>Optional notes</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Request Example</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"status"</span>: <span class="json-string">"Processing"</span>,
+  <span class="json-key">"remarks"</span>: <span class="json-string">"Request is currently under staff review."</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 18. Delete Request -->
+    <div class="endpoint-card" data-search="/api/v1/document-requests/{id} delete remove request admin">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-delete">DELETE</span>
+          <span class="path">/document-requests/{id}</span>
+          <span class="access-badge">Admin</span>
+        </div>
+        <div><span class="status-badge status-204">204 No Content</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Deletes a document request. Restricted to administrators.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>// 204 No Content</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REQUEST STATUS HISTORY MODULE -->
+  <div class="module-group" data-module="history">
+    <h2 class="section-heading">Request Status History Module</h2>
+
+    <!-- 19. Get All History -->
+    <div class="endpoint-card" data-search="/api/v1/request-status-history get audit trail history">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-get">GET</span>
+          <span class="path">/request-status-history</span>
+          <span class="access-badge">Authenticated (Scoped)</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Retrieves status history records. Residents see history for their own requests; staff and admin view all history records.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Success Response (200 OK)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>[
+  {
+    <span class="json-key">"historyId"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"requestId"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"updatedByUserId"</span>: <span class="json-number">2</span>,
+    <span class="json-key">"previousStatus"</span>: <span class="json-string">"Pending"</span>,
+    <span class="json-key">"newStatus"</span>: <span class="json-string">"Processing"</span>,
+    <span class="json-key">"remarks"</span>: <span class="json-string">"Under review."</span>,
+    <span class="json-key">"updatedAt"</span>: <span class="json-string">"2026-11-27T10:00:00Z"</span>
+  }
+]</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 20. Get History by ID -->
+    <div class="endpoint-card" data-search="/api/v1/request-status-history/{id} get single history record">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-get">GET</span>
+          <span class="path">/request-status-history/{id}</span>
+          <span class="access-badge">Owner, Staff, Admin</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Retrieves a single status history entry by ID.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Success Response (200 OK)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"historyId"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"requestId"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"updatedByUserId"</span>: <span class="json-number">2</span>,
+  <span class="json-key">"previousStatus"</span>: <span class="json-string">"Pending"</span>,
+  <span class="json-key">"newStatus"</span>: <span class="json-string">"Processing"</span>,
+  <span class="json-key">"remarks"</span>: <span class="json-string">"Under review."</span>,
+  <span class="json-key">"updatedAt"</span>: <span class="json-string">"2026-11-27T10:00:00Z"</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 21. Get Request History by Request ID -->
+    <div class="endpoint-card" data-search="/api/v1/document-requests/{id}/history get request status timeline">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-get">GET</span>
+          <span class="path">/document-requests/{id}/history</span>
+          <span class="access-badge">Owner, Staff, Admin</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Retrieves the complete chronological status timeline for a specific document request.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Success Response (200 OK)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>[
+  {
+    <span class="json-key">"historyId"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"previousStatus"</span>: <span class="json-string">null</span>,
+    <span class="json-key">"newStatus"</span>: <span class="json-string">"Pending"</span>,
+    <span class="json-key">"remarks"</span>: <span class="json-string">"Initial request submission"</span>,
+    <span class="json-key">"updatedAt"</span>: <span class="json-string">"2026-11-27T09:15:00Z"</span>
+  },
+  {
+    <span class="json-key">"historyId"</span>: <span class="json-number">2</span>,
+    <span class="json-key">"previousStatus"</span>: <span class="json-string">"Pending"</span>,
+    <span class="json-key">"newStatus"</span>: <span class="json-string">"Processing"</span>,
+    <span class="json-key">"remarks"</span>: <span class="json-string">"Under review."</span>,
+    <span class="json-key">"updatedAt"</span>: <span class="json-string">"2026-11-27T10:00:00Z"</span>
+  }
+]</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS MODULE -->
+  <div class="module-group" data-module="notifications">
+    <h2 class="section-heading">Notifications Module</h2>
+
+    <!-- 22. Get Notifications -->
+    <div class="endpoint-card" data-search="/api/v1/notifications get list notifications resident staff admin">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-get">GET</span>
+          <span class="path">/notifications</span>
+          <span class="access-badge">Authenticated (Scoped)</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Retrieves notifications. Residents receive only their own notifications; staff and admin view all notifications.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Success Response (200 OK)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>[
+  {
+    <span class="json-key">"notificationId"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"requestId"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"userId"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"channel"</span>: <span class="json-string">"Email"</span>,
+    <span class="json-key">"message"</span>: <span class="json-string">"Your request is now processing."</span>,
+    <span class="json-key">"sentAt"</span>: <span class="json-string">"2026-11-27T10:00:00Z"</span>,
+    <span class="json-key">"isRead"</span>: <span class="json-string">false</span>
+  }
+]</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 23. Get Notification by ID -->
+    <div class="endpoint-card" data-search="/api/v1/notifications/{id} get single notification">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-get">GET</span>
+          <span class="path">/notifications/{id}</span>
+          <span class="access-badge">Owner, Staff, Admin</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Retrieves a single notification record by ID.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Success Response (200 OK)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"notificationId"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"requestId"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"userId"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"channel"</span>: <span class="json-string">"Email"</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"Your request is now processing."</span>,
+  <span class="json-key">"sentAt"</span>: <span class="json-string">"2026-11-27T10:00:00Z"</span>,
+  <span class="json-key">"isRead"</span>: <span class="json-string">false</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 24. Create Notification -->
+    <div class="endpoint-card" data-search="/api/v1/notifications post create notification staff admin">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-post">POST</span>
+          <span class="path">/notifications</span>
+          <span class="access-badge">Staff or Admin</span>
+        </div>
+        <div><span class="status-badge status-201">201 Created</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Creates a custom notification for a resident.</p>
+          <div>
+            <strong>Request Body DTO (CreateNotificationDto):</strong>
+            <table class="param-table">
+              <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+              <tr><td class="param-name">requestId</td><td>number</td><td>Associated request</td></tr>
+              <tr><td class="param-name">userId</td><td>number</td><td>Recipient resident ID</td></tr>
+              <tr><td class="param-name">channel</td><td>Channel</td><td>Email or SMS</td></tr>
+              <tr><td class="param-name">message</td><td>string</td><td>Max 255 chars</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Request Example</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"requestId"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"userId"</span>: <span class="json-number">1</span>,
+  <span class="json-key">"channel"</span>: <span class="json-string">"Email"</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"Please bring valid ID when collecting your document."</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 25. Mark Notification as Read -->
+    <div class="endpoint-card" data-search="/api/v1/notifications/{id} patch mark notification read isRead">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-patch">PATCH</span>
+          <span class="path">/notifications/{id}</span>
+          <span class="access-badge">Owner</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Marks a notification as read (updates isRead to true).</p>
+          <div>
+            <strong>Request Body DTO (UpdateNotificationDto):</strong>
+            <table class="param-table">
+              <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+              <tr><td class="param-name">isRead</td><td>boolean</td><td>true</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Request Example</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>{
+  <span class="json-key">"isRead"</span>: <span class="json-string">true</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 26. Delete Notification -->
+    <div class="endpoint-card" data-search="/api/v1/notifications/{id} delete remove notification admin">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-delete">DELETE</span>
+          <span class="path">/notifications/{id}</span>
+          <span class="access-badge">Admin</span>
+        </div>
+        <div><span class="status-badge status-204">204 No Content</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Deletes a notification record. Restricted to administrators.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>// 204 No Content</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 27. Get Request Notifications -->
+    <div class="endpoint-card" data-search="/api/v1/document-requests/{id}/notifications get request notifications list">
+      <div class="endpoint-header">
+        <div class="endpoint-meta">
+          <span class="method method-get">GET</span>
+          <span class="path">/document-requests/{id}/notifications</span>
+          <span class="access-badge">Owner, Staff, Admin</span>
+        </div>
+        <div><span class="status-badge status-200">200 OK</span></div>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-info-col">
+          <p class="desc">Retrieves all notification records associated with a specific document request ID.</p>
+        </div>
+        <div class="endpoint-code-col">
+          <div class="code-block-wrapper">
+            <div class="code-header"><span>Success Response (200 OK)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><code>[
+  {
+    <span class="json-key">"notificationId"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"requestId"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"userId"</span>: <span class="json-number">1</span>,
+    <span class="json-key">"channel"</span>: <span class="json-string">"Email"</span>,
+    <span class="json-key">"message"</span>: <span class="json-string">"Your document request has been submitted."</span>,
+    <span class="json-key">"sentAt"</span>: <span class="json-string">"2026-11-27T09:15:00Z"</span>,
+    <span class="json-key">"isRead"</span>: <span class="json-string">false</span>
+  }
+]</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ERROR HANDLING & HTTP STATUS CODES -->
+  <div style="margin-top: 3rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem;">
+    <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem;">Standard Error Response & Status Codes</h2>
+    <p class="desc" style="margin-bottom: 1.5rem;">All API error responses follow a consistent JSON structure through the global exception filter.</p>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;" class="error-grid">
+      <div>
+        <strong style="display: block; margin-bottom: 0.5rem;">Standard Error Payload Structure:</strong>
+        <div class="code-block-wrapper">
+          <div class="code-header"><span>JSON Error Example (404 Not Found)</span></div>
+          <pre><code>{
+  <span class="json-key">"success"</span>: <span class="json-string">false</span>,
+  <span class="json-key">"statusCode"</span>: <span class="json-number">404</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"Document request not found."</span>,
+  <span class="json-key">"errors"</span>: [
+    <span class="json-string">"No request exists with the provided ID."</span>
+  ],
+  <span class="json-key">"timestamp"</span>: <span class="json-string">"2026-11-27T10:30:00Z"</span>
+}</code></pre>
+        </div>
+      </div>
+      <div>
+        <strong style="display: block; margin-bottom: 0.5rem;">HTTP Status Codes:</strong>
+        <table class="param-table">
+          <tr><th>Code</th><th>Meaning</th></tr>
+          <tr><td><span class="status-badge status-200">200</span></td><td>OK — Successful GET/PATCH request</td></tr>
+          <tr><td><span class="status-badge status-201">201</span></td><td>Created — Successful POST registration/submission</td></tr>
+          <tr><td><span class="status-badge status-204">204</span></td><td>No Content — Successful DELETE operation</td></tr>
+          <tr><td><span class="status-badge status-400">400</span></td><td>Bad Request — Validation or DTO failure</td></tr>
+          <tr><td><span class="status-badge status-401">401</span></td><td>Unauthorized — Missing or expired JWT</td></tr>
+          <tr><td><span class="status-badge status-403">403</span></td><td>Forbidden — Insufficient role permissions</td></tr>
+          <tr><td><span class="status-badge status-404">404</span></td><td>Not Found — Resource ID does not exist</td></tr>
+          <tr><td><span class="status-badge status-409">409</span></td><td>Conflict — Duplicate email or invalid state transition</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>Barangay Document Request and Tracking System (BCRTS) • ITEC 116 Final Project Backend Prototype</p>
+</footer>
+
+<script>
+  // Search and filter logic
+  const searchInput = document.getElementById('searchInput');
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const moduleGroups = document.querySelectorAll('.module-group');
+  const endpointCards = document.querySelectorAll('.endpoint-card');
+
+  let currentModule = 'all';
+
+  function filterEndpoints() {
+    const query = searchInput.value.toLowerCase().trim();
+
+    moduleGroups.forEach(group => {
+      const groupModule = group.getAttribute('data-module');
+      const matchesModule = currentModule === 'all' || groupModule === currentModule;
+
+      let groupHasVisible = false;
+      const cards = group.querySelectorAll('.endpoint-card');
+
+      cards.forEach(card => {
+        const searchText = card.getAttribute('data-search') || '';
+        const matchesSearch = searchText.includes(query);
+
+        if (matchesModule && matchesSearch) {
+          card.style.display = 'block';
+          groupHasVisible = true;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      group.style.display = groupHasVisible ? 'block' : 'none';
+    });
+  }
+
+  searchInput.addEventListener('input', filterEndpoints);
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentModule = btn.getAttribute('data-filter');
+      filterEndpoints();
+    });
+  });
+
+  // Copy code snippet helper
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block-wrapper').querySelector('pre');
+    const text = pre.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const original = btn.innerText;
+      btn.innerText = 'Copied!';
+      setTimeout(() => btn.innerText = original, 1500);
+    });
+  }
+</script>
+
+</body>
+</html>
