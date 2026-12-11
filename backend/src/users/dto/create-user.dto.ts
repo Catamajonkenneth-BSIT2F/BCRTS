@@ -1,4 +1,4 @@
-import { IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength, IsBoolean, IsNumber } from 'class-validator';
 import { Role } from '../../common/enums/role.enum.js';
 
 export class CreateUserDto {
@@ -23,4 +23,21 @@ export class CreateUserDto {
   @IsString()
   @MaxLength(20)
   contactNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  birthDate?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  address?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  verified?: boolean;
+
+  @IsOptional()
+  @IsNumber()
+  strikes?: number;
 }

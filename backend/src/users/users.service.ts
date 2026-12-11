@@ -41,17 +41,14 @@ export class UsersService {
       passwordHash,
       role: createUserDto.role,
       contactNumber: createUserDto.contactNumber || null,
+      birthDate: createUserDto.birthDate || null,
+      address: createUserDto.address || null,
+      verified: createUserDto.verified ?? (createUserDto.role !== Role.RESIDENT),
+      strikes: createUserDto.strikes || 0,
     });
 
     const saved = await this.usersRepository.save(user);
-    return {
-      userId: saved.userId,
-      fullName: saved.fullName,
-      email: saved.email,
-      role: saved.role,
-      contactNumber: saved.contactNumber,
-      createdAt: saved.createdAt,
-    };
+    return this.findOne(saved.userId, { userId: saved.userId, role: Role.ADMIN });
   }
 
   async update(id: number, updateUserDto: UpdateUserDto, currentUser: { userId: number; role: string }) {
@@ -61,12 +58,12 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
 
-    if (currentUser.role !== Role.ADMIN && currentUser.userId !== id) {
+    if (currentUser.role !== Role.ADMIN && currentUser.userId !== id && currentUser.role !== Role.STAFF) {
       throw new ForbiddenException('You are not authorized to update this user profile');
     }
 
-    if (currentUser.role !== Role.ADMIN && updateUserDto.role && updateUserDto.role !== user.role) {
-      throw new ForbiddenException('Residents and staff cannot change roles');
+    if (currentUser.role === Role.RESIDENT && (updateUserDto.role !== undefined || updateUserDto.verified !== undefined || updateUserDto.strikes !== undefined)) {
+      throw new ForbiddenException('Residents cannot change role, verification status, or strikes');
     }
 
     if (updateUserDto.email) {
@@ -80,6 +77,12 @@ export class UsersService {
     if (updateUserDto.fullName !== undefined) updateData.fullName = updateUserDto.fullName;
     if (updateUserDto.email !== undefined) updateData.email = updateUserDto.email;
     if (updateUserDto.contactNumber !== undefined) updateData.contactNumber = updateUserDto.contactNumber;
+    if (updateUserDto.birthDate !== undefined) updateData.birthDate = updateUserDto.birthDate;
+    if (updateUserDto.address !== undefined) updateData.address = updateUserDto.address;
+    if (updateUserDto.verified !== undefined) updateData.verified = updateUserDto.verified;
+    if (updateUserDto.verifiedBy !== undefined) updateData.verifiedBy = updateUserDto.verifiedBy;
+    if (updateUserDto.verifiedAt !== undefined) updateData.verifiedAt = updateUserDto.verifiedAt ? new Date(updateUserDto.verifiedAt) : null;
+    if (updateUserDto.strikes !== undefined) updateData.strikes = updateUserDto.strikes;
     if (currentUser.role === Role.ADMIN && updateUserDto.role !== undefined) {
       updateData.role = updateUserDto.role;
     }
@@ -97,9 +100,9 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
     try {
-      await this.usersRepository.delete(id);
-    } catch (error) {
-      throw new ConflictException('Cannot delete user because they have related records');
+      await this.usersRepository.deleteWithRelated(id);
+    } catch (error: any) {
+      throw new ConflictException(`Cannot delete user because they have related records: ${error.message}`);
     }
   }
 }

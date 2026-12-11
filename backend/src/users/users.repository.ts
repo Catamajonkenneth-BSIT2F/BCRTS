@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import { User } from './entities/user.entity.js';
 
 @Injectable()
@@ -18,6 +18,12 @@ export class UsersRepository {
         email: true,
         role: true,
         contactNumber: true,
+        birthDate: true,
+        address: true,
+        verified: true,
+        verifiedBy: true,
+        verifiedAt: true,
+        strikes: true,
         createdAt: true,
       },
     });
@@ -34,6 +40,12 @@ export class UsersRepository {
             passwordHash: true,
             role: true,
             contactNumber: true,
+            birthDate: true,
+            address: true,
+            verified: true,
+            verifiedBy: true,
+            verifiedAt: true,
+            strikes: true,
             createdAt: true,
           }
         : {
@@ -42,6 +54,12 @@ export class UsersRepository {
             email: true,
             role: true,
             contactNumber: true,
+            birthDate: true,
+            address: true,
+            verified: true,
+            verifiedBy: true,
+            verifiedAt: true,
+            strikes: true,
             createdAt: true,
           },
     });
@@ -79,5 +97,25 @@ export class UsersRepository {
 
   delete(id: number) {
     return this.repository.delete(id);
+  }
+
+  async deleteWithRelated(id: number) {
+    return this.repository.manager.transaction(async manager => {
+      const requests = await manager.find('document_requests', {
+        where: { userId: id },
+      });
+      const requestIds = requests.map((r: any) => r.requestId);
+
+      if (requestIds.length > 0) {
+        await manager.delete('request_status_history', { requestId: In(requestIds) });
+        await manager.delete('notifications', { requestId: In(requestIds) });
+        await manager.delete('document_requests', { userId: id });
+      }
+
+      await manager.delete('request_status_history', { updatedByUserId: id });
+      await manager.delete('notifications', { userId: id });
+      await manager.update('users', { verifiedBy: id }, { verifiedBy: null });
+      await manager.delete(User, id);
+    });
   }
 }

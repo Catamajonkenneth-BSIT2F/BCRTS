@@ -62,6 +62,50 @@ export class User {
   })
   contactNumber: string | null;
 
+  @Column({
+    name: 'birth_date',
+    type: 'date',
+    nullable: true,
+  })
+  birthDate: string | null;
+
+  @Column({
+    type: 'varchar',
+    length: 150,
+    nullable: true,
+  })
+  address: string | null;
+
+  @Column({
+    type: 'boolean',
+    default: false,
+    nullable: false,
+  })
+  verified: boolean;
+
+  @Column({
+    name: 'verified_by',
+    type: 'int',
+    unsigned: true,
+    nullable: true,
+  })
+  verifiedBy: number | null;
+
+  @Column({
+    name: 'verified_at',
+    type: 'datetime',
+    nullable: true,
+  })
+  verifiedAt: Date | null;
+
+  @Column({
+    type: 'int',
+    unsigned: true,
+    default: 0,
+    nullable: false,
+  })
+  strikes: number;
+
   @CreateDateColumn({
     name: 'created_at',
     type: 'datetime',
