@@ -4,6 +4,8 @@
 backend/dist
 backend/node_modules
 backend/tsconfig.build.tsbuildinfo
+frontend/dist
+frontend/node_modules
 /build
 /tmp
 
