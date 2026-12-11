@@ -17,6 +17,12 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255) NOT NULL,
     role VARCHAR(20) NOT NULL DEFAULT 'Resident',
     contact_number VARCHAR(20) NULL,
+    birth_date DATE NULL,
+    address VARCHAR(150) NULL,
+    verified BOOLEAN NOT NULL DEFAULT FALSE,
+    verified_by INT UNSIGNED NULL,
+    verified_at DATETIME NULL,
+    strikes INT UNSIGNED NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT chk_user_role
@@ -28,8 +34,13 @@ CREATE TABLE IF NOT EXISTS document_types (
     document_type_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     document_name VARCHAR(100) NOT NULL UNIQUE,
     description VARCHAR(255) NULL,
+    processing_time VARCHAR(50) NULL,
     is_available BOOLEAN NOT NULL DEFAULT TRUE
 );
+
+ALTER TABLE document_types ADD COLUMN processing_time VARCHAR(50) NULL;
+ALTER TABLE document_types ADD COLUMN description VARCHAR(255) NULL;
+ALTER TABLE document_types ADD COLUMN is_available BOOLEAN NOT NULL DEFAULT TRUE;
 
 -- 3. DocumentRequests Table
 CREATE TABLE IF NOT EXISTS document_requests (
@@ -47,7 +58,8 @@ CREATE TABLE IF NOT EXISTS document_requests (
                 'Pending',
                 'Processing',
                 'Approved',
-                'Released'
+                'Released',
+                'Expired'
             )
         ),
 
@@ -79,7 +91,8 @@ CREATE TABLE IF NOT EXISTS request_status_history (
                 'Pending',
                 'Processing',
                 'Approved',
-                'Released'
+                'Released',
+                'Expired'
             )
         ),
 
@@ -89,7 +102,8 @@ CREATE TABLE IF NOT EXISTS request_status_history (
                 'Pending',
                 'Processing',
                 'Approved',
-                'Released'
+                'Released',
+                'Expired'
             )
         ),
 
@@ -107,25 +121,32 @@ CREATE TABLE IF NOT EXISTS request_status_history (
 -- 5. Notifications Table
 CREATE TABLE IF NOT EXISTS notifications (
     notification_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    request_id INT UNSIGNED NOT NULL,
+    request_id INT UNSIGNED NULL,
     user_id INT UNSIGNED NOT NULL,
-    channel VARCHAR(10) NOT NULL,
+    channel VARCHAR(20) NOT NULL,
     message VARCHAR(255) NOT NULL,
     sent_at DATETIME NULL,
     is_read BOOLEAN NOT NULL DEFAULT FALSE,
 
     CONSTRAINT chk_notification_channel
-        CHECK (channel IN ('Email', 'SMS')),
+        CHECK (channel IN ('Email', 'SMS', 'System')),
 
     CONSTRAINT fk_notification_request
         FOREIGN KEY (request_id)
         REFERENCES document_requests(request_id)
-        ON DELETE RESTRICT,
+        ON DELETE SET NULL,
 
     CONSTRAINT fk_notification_user
         FOREIGN KEY (user_id)
         REFERENCES users(user_id)
         ON DELETE RESTRICT
+);
+
+-- 6. Migrations Log Table for automatic schema updates
+CREATE TABLE IF NOT EXISTS migrations_log (
+    migration_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    migration_name VARCHAR(150) NOT NULL UNIQUE,
+    executed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Indexes for Performance
@@ -135,9 +156,11 @@ CREATE INDEX idx_history_request_date ON request_status_history(request_id, upda
 CREATE INDEX idx_notifications_user_read ON notifications(user_id, is_read);
 
 -- Initial Document Types Seed Data
-INSERT INTO document_types (document_name, description, is_available)
+INSERT INTO document_types (document_name, description, processing_time, is_available)
 VALUES
-('Barangay Clearance', 'Barangay clearance for applicable purposes.', TRUE),
-('Certificate of Residency', 'Certification of barangay residency.', TRUE),
-('Certificate of Indigency', 'Certification subject to eligibility assessment.', TRUE)
-ON DUPLICATE KEY UPDATE description=VALUES(description);
+('Barangay Clearance', 'Official clearance for employment, ID, or legal purposes', '3 days', TRUE),
+('Certificate of Residency', 'Certifies residency status within the barangay', '1 day', TRUE),
+('Certificate of Indigency', 'Certification for financial assistance or medical aid', '1 day', TRUE),
+('Business Permit Endorsement', 'Endorsement for a new or renewed business permit', '5 days', TRUE),
+('Barangay ID', 'Official barangay identification card', '7 days', FALSE)
+ON DUPLICATE KEY UPDATE description=VALUES(description), processing_time=VALUES(processing_time), is_available=VALUES(is_available);
