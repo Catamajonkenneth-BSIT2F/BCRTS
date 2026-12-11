@@ -11,10 +11,11 @@ import { Channel } from '../common/enums/channel.enum.js';
 import { DocumentRequest } from './entities/document-request.entity.js';
 
 const allowedTransitions: Record<RequestStatus, RequestStatus[]> = {
-  [RequestStatus.PENDING]: [RequestStatus.PROCESSING],
-  [RequestStatus.PROCESSING]: [RequestStatus.APPROVED],
+  [RequestStatus.PENDING]: [RequestStatus.PROCESSING, RequestStatus.EXPIRED],
+  [RequestStatus.PROCESSING]: [RequestStatus.APPROVED, RequestStatus.EXPIRED],
   [RequestStatus.APPROVED]: [RequestStatus.RELEASED],
   [RequestStatus.RELEASED]: [],
+  [RequestStatus.EXPIRED]: [],
 };
 
 const statusMessages: Record<RequestStatus, string> = {
@@ -22,6 +23,7 @@ const statusMessages: Record<RequestStatus, string> = {
   [RequestStatus.PROCESSING]: 'Your document request is being reviewed.',
   [RequestStatus.APPROVED]: 'Your request has been approved. Please follow collection instructions.',
   [RequestStatus.RELEASED]: 'Your document has been marked as released.',
+  [RequestStatus.EXPIRED]: 'Your document request has expired.',
 };
 
 @Injectable()

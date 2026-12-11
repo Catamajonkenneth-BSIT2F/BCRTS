@@ -3,4 +3,5 @@ export enum RequestStatus {
   PROCESSING = 'Processing',
   APPROVED = 'Approved',
   RELEASED = 'Released',
+  EXPIRED = 'Expired',
 }

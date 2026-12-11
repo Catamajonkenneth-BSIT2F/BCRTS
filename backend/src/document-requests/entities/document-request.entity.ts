@@ -17,7 +17,7 @@ import type { Notification } from '../../notifications/entities/notification.ent
 @Entity('document_requests')
 @Check(
   'chk_request_status',
-  "status IN ('Pending', 'Processing', 'Approved', 'Released')",
+  "status IN ('Pending', 'Processing', 'Approved', 'Released', 'Expired')",
 )
 export class DocumentRequest {
   @PrimaryGeneratedColumn({

@@ -16,7 +16,8 @@ export class DocumentRequestsRepository {
     const query = this.repository
       .createQueryBuilder('request')
       .leftJoinAndSelect('request.documentType', 'documentType')
-      .leftJoinAndSelect('request.user', 'user');
+      .leftJoinAndSelect('request.user', 'user')
+      .leftJoinAndSelect('request.statusHistories', 'statusHistories');
 
     if (currentUser.role === Role.RESIDENT) {
       query.andWhere('request.userId = :userId', { userId: currentUser.userId });
@@ -35,6 +36,7 @@ export class DocumentRequestsRepository {
       relations: {
         documentType: true,
         user: true,
+        statusHistories: true,
       },
     });
   }

@@ -25,6 +25,8 @@ export class AuthService {
       email: registerDto.email,
       passwordHash,
       contactNumber: registerDto.contactNumber || null,
+      birthDate: registerDto.birthDate || null,
+      address: registerDto.address || null,
       role: Role.RESIDENT,
     });
 

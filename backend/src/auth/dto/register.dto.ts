@@ -19,4 +19,13 @@ export class RegisterDto {
   @IsString()
   @MaxLength(20)
   contactNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  birthDate?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  address?: string;
 }
