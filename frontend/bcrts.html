@@ -1,0 +1,2434 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>BCRTS — Barangay Document Request and Tracking</title>
+    <meta
+      name="claude:search"
+      content="Frontend for a barangay (Philippine village hall) document request and tracking system. Residents file requests for clearances and certificates and follow them through four stages; staff advance a queue; admins manage document types and roles. Clean civic look for all ages: large high-contrast type, navy and blue palette, big buttons and a larger-text option. Resembles a government service portal."
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap"
+    />
+    <style>
+      :root {
+        --bg: #f4f6f9;
+        --sf: #fff;
+        --ink: #14212f;
+        --mut: #4b5a6a;
+        --ln: #c9d2dc;
+        --hv: #e6edf5;
+        --acc: #0b5cad;
+        --on: #fff;
+        --ok: #1e7a3c;
+        --er: #b3261e;
+        --nav: #0b2545;
+        --f: "Atkinson Hyperlegible", system-ui, Arial, sans-serif;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0e1826;
+          --sf: #16253b;
+          --ink: #eaf0f7;
+          --mut: #a9b7c7;
+          --ln: #2e4059;
+          --hv: #1c2e47;
+          --acc: #6ab0ff;
+          --on: #0b1522;
+          --ok: #5fd08a;
+          --er: #ff8a80;
+          --nav: #07101c;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0e1826;
+        --sf: #16253b;
+        --ink: #eaf0f7;
+        --mut: #a9b7c7;
+        --ln: #2e4059;
+        --hv: #1c2e47;
+        --acc: #6ab0ff;
+        --on: #0b1522;
+        --ok: #5fd08a;
+        --er: #ff8a80;
+        --nav: #07101c;
+        color-scheme: dark;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        border-radius: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font: 400 20px/1.4 var(--f);
+        min-height: 100dvh;
+        -webkit-font-smoothing: antialiased;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        height: env(safe-area-inset-top, 0px);
+        background: var(--nav);
+        z-index: 10;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        text-align: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid var(--acc);
+        outline-offset: 2px;
+      }
+      .hd :focus-visible,
+      .al :focus-visible {
+        outline-color: #fff;
+      }
+      .m {
+        font: 700 15px/1.4 var(--f);
+        letter-spacing: 0.01em;
+      }
+      .hd {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 5;
+        background: var(--nav);
+        color: #fff;
+        display: flex;
+        overflow-x: auto;
+      }
+      .hd > * {
+        padding: 16px 20px;
+        border-right: 1px solid #2b4468;
+        display: flex;
+        align-items: center;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .hd .sp {
+        flex: 1;
+        border-right: 0;
+        padding: 0;
+      }
+      .lg {
+        font: 700 26px/1 var(--f);
+        letter-spacing: 0.02em;
+      }
+      .lg b {
+        color: #7db7ff;
+      }
+      .nv {
+        min-height: 56px;
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .nv:hover,
+      .nv.on {
+        background: #fff;
+        color: var(--nav);
+      }
+      .ti {
+        font: 700 clamp(40px, 7vw, 92px)/1.02 var(--f);
+        letter-spacing: -0.02em;
+        padding: 44px 20px 28px;
+      }
+      .ti em,
+      .hu em {
+        color: var(--acc);
+        font-style: normal;
+      }
+      .sts {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-top: 1px solid var(--ln);
+        border-bottom: 1px solid var(--ln);
+        background: var(--sf);
+      }
+      .sts > div {
+        padding: 22px 20px;
+        border-right: 1px solid var(--ln);
+      }
+      .sts > div:last-child {
+        border: 0;
+      }
+      .sts b {
+        display: block;
+        font: 700 clamp(56px, 11vw, 140px)/1 var(--f);
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+        margin-bottom: 8px;
+      }
+      .sts > div:first-child b {
+        color: var(--acc);
+      }
+      .sts span {
+        color: var(--mut);
+        font-size: 17px;
+      }
+      .lb {
+        padding: 28px 20px 12px;
+        color: var(--mut);
+        font-size: 17px;
+      }
+      .fg {
+        padding: 0 20px 28px;
+      }
+      .rw {
+        display: grid;
+        grid-template-columns: 130px 1fr 180px 130px 150px;
+        gap: 16px;
+        align-items: center;
+        padding: 22px 20px;
+        border-bottom: 1px solid var(--ln);
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .rw:hover {
+        background: var(--hv);
+      }
+      .rw > :last-child {
+        justify-self: end;
+      }
+      .rw > .m {
+        overflow-wrap: anywhere;
+      }
+      .nm {
+        font: 700 clamp(20px, 2.2vw, 28px)/1.2 var(--f);
+      }
+      .nm small {
+        display: block;
+        font: 400 16px var(--f);
+        color: var(--mut);
+        margin-top: 4px;
+      }
+      .nh,
+      .nh:hover {
+        cursor: default;
+      }
+      .nh:hover {
+        background: none;
+      }
+      .h3 {
+        grid-template-columns: 190px 1fr 1fr;
+      }
+      .st {
+        font: 700 16px var(--f);
+        white-space: nowrap;
+      }
+      .st i {
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        border: 2px solid currentColor;
+        margin-right: 9px;
+        vertical-align: -1px;
+      }
+      .s1 i {
+        border-color: var(--acc);
+      }
+      .s2 i {
+        background: var(--acc);
+        border-color: var(--acc);
+      }
+      .s3 i {
+        background: var(--ok);
+        border-color: var(--ok);
+      }
+      .ab {
+        border: 2px solid var(--acc);
+        color: var(--acc);
+        padding: 11px 16px;
+        font: 700 16px var(--f);
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .ab:hover {
+        background: var(--acc);
+        color: var(--on);
+      }
+      .ab.x {
+        color: var(--mut);
+        border-color: var(--mut);
+      }
+      .tb {
+        display: flex;
+        border-bottom: 1px solid var(--ln);
+        overflow-x: auto;
+        background: var(--sf);
+      }
+      .tb button {
+        padding: 16px 22px;
+        border-right: 1px solid var(--ln);
+        font: 700 17px var(--f);
+        transition: background 0.15s;
+      }
+      .tb .on {
+        background: var(--acc);
+        color: var(--on);
+      }
+      .tb button:hover:not(.on) {
+        background: var(--hv);
+      }
+      .dc.on,
+      .dc.on:hover {
+        background: var(--acc);
+        color: var(--on);
+      }
+      .dc.off,
+      .dc.off:hover {
+        background: none;
+        color: var(--mut);
+        cursor: not-allowed;
+      }
+      .off .nm {
+        text-decoration: line-through;
+      }
+      .ck {
+        width: 24px;
+        height: 24px;
+        border: 2px solid currentColor;
+      }
+      .on .ck {
+        background: currentColor;
+        box-shadow: inset 0 0 0 4px var(--acc);
+      }
+      .in {
+        width: 100%;
+        background: var(--sf);
+        border: 2px solid var(--mut);
+        padding: 14px 16px;
+        font: 400 24px var(--f);
+        color: var(--ink);
+        outline: 0;
+        transition: border-color 0.2s;
+      }
+      .in:focus {
+        border-color: var(--acc);
+        outline: 3px solid var(--acc);
+        outline-offset: 1px;
+      }
+      .in::placeholder {
+        color: var(--mut);
+      }
+      .bg {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        padding: 26px 24px;
+        margin-top: 8px;
+        background: var(--acc);
+        color: var(--on);
+        font: 700 clamp(22px, 3vw, 32px)/1 var(--f);
+        transition:
+          background 0.2s,
+          color 0.2s;
+      }
+      .bg:hover {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .bg b {
+        font-weight: 700;
+        transition: transform 0.25s;
+      }
+      .bg:hover b {
+        transform: translateX(10px);
+      }
+      .bk {
+        display: block;
+        padding: 20px;
+        font-size: 18px;
+        transition: color 0.15s;
+      }
+      .bk:hover {
+        color: var(--acc);
+      }
+      .dg {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        border-top: 1px solid var(--ln);
+        border-bottom: 1px solid var(--ln);
+        background: var(--sf);
+      }
+      .dg > * {
+        padding: 24px 20px;
+      }
+      .dg > .dl {
+        border-left: 1px solid var(--ln);
+      }
+      .ref {
+        font: 700 clamp(44px, 9vw, 120px)/1 var(--f);
+        letter-spacing: -0.03em;
+        margin-top: 10px;
+      }
+      .dl > div {
+        display: grid;
+        grid-template-columns: 130px 1fr;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--ln);
+        align-items: baseline;
+      }
+      .dl > div:last-child {
+        border: 0;
+      }
+      .dl .m {
+        color: var(--mut);
+      }
+      .tk {
+        height: 14px;
+        border: 2px solid var(--ink);
+        margin: 0 20px;
+        background: var(--sf);
+      }
+      .fl {
+        height: 100%;
+        width: 0;
+        background: var(--acc);
+        transition: width 1.2s cubic-bezier(0.2, 0.7, 0, 1);
+      }
+      .tl {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 16px 20px 32px;
+      }
+      .tl > div {
+        padding-right: 12px;
+      }
+      .tl .n {
+        font: 700 clamp(20px, 2.6vw, 30px)/1.2 var(--f);
+        margin: 6px 0;
+      }
+      .tl .x,
+      .tl .no {
+        color: var(--mut);
+      }
+      .em {
+        padding: 40px 20px;
+        color: var(--mut);
+        font-size: 18px;
+      }
+      .ft {
+        padding: 48px 20px;
+        color: var(--mut);
+        font-weight: 400;
+      }
+      select {
+        background: var(--sf);
+        color: var(--ink);
+        border: 2px solid var(--mut);
+        padding: 10px 12px;
+        font: 700 16px var(--f);
+        outline: 0;
+      }
+      .au {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        min-height: 100dvh;
+      }
+      .al {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: var(--nav);
+        color: #fff;
+      }
+      .al .hu em,
+      .al .lg b {
+        color: #7db7ff;
+      }
+      .al p {
+        color: #c9d6e6;
+        font-size: 18px;
+        font-weight: 400;
+      }
+      .tp {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .tp button {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        font-size: 17px;
+      }
+      .hu {
+        font: 700 clamp(52px, 9.5vw, 150px)/0.98 var(--f);
+        letter-spacing: -0.025em;
+        padding: 40px 0;
+      }
+      .ln {
+        display: block;
+        overflow: hidden;
+        padding-bottom: 0.1em;
+        margin-bottom: -0.1em;
+      }
+      .ln > span {
+        display: block;
+        animation: sl 1s cubic-bezier(0.2, 0.7, 0, 1) both;
+        animation-delay: calc(var(--i) * 0.1s);
+      }
+      .ar {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 28px 24px;
+      }
+      .ar .fg,
+      .ar .lb {
+        padding-left: 0;
+        padding-right: 0;
+      }
+      .rg {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border: 2px solid var(--ink);
+        margin-bottom: 28px;
+      }
+      .rg button {
+        padding: 16px 8px;
+        border-right: 2px solid var(--ink);
+        text-align: center;
+        font: 700 18px var(--f);
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .rg button:last-child {
+        border: 0;
+      }
+      .rg button:hover:not(.on) {
+        background: var(--hv);
+      }
+      .rg .on {
+        background: var(--acc);
+        color: var(--on);
+      }
+      .sw {
+        margin-top: 22px;
+        color: var(--acc);
+        font-size: 18px;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .dr {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(460px, 100%);
+        background: var(--sf);
+        border-left: 2px solid var(--ink);
+        transform: translateX(101%);
+        transition: transform 0.45s cubic-bezier(0.2, 0.7, 0, 1);
+        z-index: 20;
+        overflow-y: auto;
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+      .dr.o {
+        transform: none;
+      }
+      .dh {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        border-bottom: 1px solid var(--ln);
+      }
+      .dh .nm {
+        font-size: 32px;
+      }
+      .dh .m {
+        font-size: 17px;
+        text-decoration: underline;
+      }
+      .it {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--ln);
+      }
+      .it .m {
+        color: var(--mut);
+        margin-bottom: 6px;
+        font-weight: 400;
+      }
+      .nw {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        background: var(--acc);
+        margin-right: 8px;
+      }
+      .ts {
+        position: fixed;
+        left: 20px;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        background: var(--ink);
+        color: var(--bg);
+        padding: 16px 20px;
+        font-size: 17px;
+        z-index: 30;
+        animation: up 0.4s cubic-bezier(0.2, 0.7, 0, 1) both;
+      }
+      .a .rv {
+        animation: up 0.8s cubic-bezier(0.2, 0.7, 0, 1) both;
+        animation-delay: calc(var(--i, 0) * 70ms);
+      }
+      @keyframes up {
+        from {
+          opacity: 0;
+          transform: translateY(28px);
+        }
+      }
+      @keyframes sl {
+        from {
+          transform: translateY(105%);
+        }
+      }
+      .lab {
+        display: block;
+        color: var(--mut);
+        margin-bottom: 6px;
+        font-size: 16px;
+      }
+      .gr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 24px;
+        padding: 24px 20px 4px;
+        background: var(--sf);
+        border-top: 1px solid var(--ln);
+        border-bottom: 1px solid var(--ln);
+      }
+      .gr > div {
+        padding-bottom: 20px;
+      }
+      .gr .full {
+        grid-column: 1/-1;
+      }
+      textarea.in {
+        min-height: 110px;
+        resize: vertical;
+      }
+      select.in {
+        font: 400 22px var(--f);
+      }
+      .sm {
+        display: block;
+        font: 400 16px var(--f);
+        color: var(--mut);
+        margin-top: 4px;
+      }
+      .ac {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+      .dc .nm {
+        grid-column: 2/4;
+      }
+      .ty {
+        grid-template-columns: 110px 1fr 130px 170px auto;
+      }
+      .dc.on small {
+        color: var(--on);
+      }
+      button.it {
+        text-align: left;
+        font: inherit;
+      }
+      button.it:hover {
+        background: var(--hv);
+      }
+      .s4 {
+        color: var(--er);
+      }
+      .s4 i {
+        background: var(--er);
+        border-color: var(--er);
+      }
+      .bn {
+        margin: 0 20px 20px;
+        padding: 18px 20px;
+        border: 2px solid var(--er);
+        color: var(--er);
+        font-weight: 700;
+      }
+      .bn.w {
+        border-color: var(--mut);
+        color: var(--ink);
+      }
+      .cb {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--ln);
+        font-size: 20px;
+        cursor: pointer;
+      }
+      .cb input {
+        width: 26px;
+        height: 26px;
+        accent-color: var(--acc);
+        flex-shrink: 0;
+      }
+      .cb.s {
+        padding: 0 0 24px;
+        border: 0;
+        font-size: 17px;
+      }
+      .vf {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 32px;
+        padding: 28px 20px;
+        background: var(--sf);
+        border-top: 1px solid var(--ln);
+        border-bottom: 1px solid var(--ln);
+        align-items: center;
+      }
+      .qr {
+        width: min(280px, 70vw);
+        aspect-ratio: 1;
+        background: #fff;
+      }
+      .qr svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .qr.dead svg {
+        filter: blur(8px);
+      }
+      .cd {
+        font: 700 clamp(36px, 6vw, 64px)/1 var(--f);
+        letter-spacing: 0.08em;
+      }
+      @media (max-width: 800px) {
+        .vf {
+          grid-template-columns: 1fr;
+        }
+        .gr {
+          grid-template-columns: 1fr;
+        }
+        .rw > .ac {
+          grid-column: 1/-1;
+        }
+        .dc .nm {
+          grid-column: 1/-1;
+        }
+        .au,
+        .dg {
+          grid-template-columns: 1fr;
+        }
+        .al {
+          min-height: 64dvh;
+        }
+        .dg > .dl {
+          border-left: 0;
+          border-top: 1px solid var(--ln);
+        }
+        .rw {
+          grid-template-columns: 1fr 1fr;
+        }
+        .rw > .nm {
+          grid-column: 1/-1;
+          order: -1;
+        }
+        .h3 {
+          grid-template-columns: 1fr;
+        }
+        .tl {
+          grid-template-columns: 1fr 1fr;
+          row-gap: 20px;
+        }
+        .sts > div {
+          padding: 14px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script>
+      var S = ["Pending", "Processing", "Approved", "Released"],
+        P = "Pending";
+      var T = [
+        {
+          id: 1,
+          documentName: "Barangay Clearance",
+          description:
+            "Official clearance for employment, ID, or legal purposes",
+          isAvailable: true,
+          processingTime: "3 days",
+        },
+        {
+          id: 2,
+          documentName: "Certificate of Residency",
+          description: "Certifies residency status within the barangay",
+          isAvailable: true,
+          processingTime: "1 day",
+        },
+        {
+          id: 3,
+          documentName: "Certificate of Indigency",
+          description: "Certification for financial assistance or medical aid",
+          isAvailable: true,
+          processingTime: "1 day",
+        },
+        {
+          id: 4,
+          documentName: "Business Permit Endorsement",
+          description: "Endorsement for a new or renewed business permit",
+          isAvailable: true,
+          processingTime: "5 days",
+        },
+        {
+          id: 5,
+          documentName: "Barangay ID",
+          description: "Official barangay identification card",
+          isAvailable: false,
+          processingTime: "7 days",
+        },
+      ];
+      var U = [
+        {
+          id: 1,
+          fullName: "Dela Rosa",
+          email: "admin@barangay.gov",
+          role: "Admin",
+          contactNumber: "09999999999",
+          verified: true,
+        },
+        {
+          id: 2,
+          fullName: "Rafael Cruz",
+          email: "rafael@barangay.gov",
+          role: "Staff",
+          contactNumber: "09187654321",
+          verified: true,
+        },
+        {
+          id: 3,
+          fullName: "Maria Santos",
+          email: "maria@example.com",
+          role: "Resident",
+          contactNumber: "09123456789",
+          birthDate: "1958-03-14",
+          address: "Purok 3, San Isidro St.",
+          verified: true,
+          verifiedBy: 2,
+          verifiedAt: "2026-11-20 10:05",
+          strikes: 1,
+          at: "2026-11-19 20:10",
+        },
+        {
+          id: 4,
+          fullName: "Jun Reyes",
+          email: "jun@example.com",
+          role: "Resident",
+          contactNumber: "09111222333",
+          birthDate: "1999-07-02",
+          address: "Purok 1, Mabini St.",
+          verified: true,
+          verifiedBy: 2,
+          verifiedAt: "2026-11-22 09:30",
+          strikes: 0,
+          at: "2026-11-21 18:00",
+        },
+        {
+          id: 5,
+          fullName: "Ana Dizon",
+          email: "ana@example.com",
+          role: "Resident",
+          contactNumber: "",
+          birthDate: "1995-11-20",
+          address: "Purok 5, Rizal Ave.",
+          verified: true,
+          verifiedBy: 1,
+          verifiedAt: "2026-12-01 14:12",
+          strikes: 0,
+          at: "2026-11-30 12:00",
+        },
+        {
+          id: 6,
+          fullName: "Pedro Lim",
+          email: "pedro@example.com",
+          role: "Resident",
+          contactNumber: "09175551234",
+          birthDate: "1988-01-09",
+          address: "Purok 2, Bonifacio St.",
+          verified: false,
+          strikes: 0,
+          at: "2026-12-10 18:02",
+          tok: { c: "K7M2-9QXA", x: Infinity },
+        },
+        {
+          id: 7,
+          fullName: "Remedios Cruz",
+          email: "remedios@example.com",
+          role: "Resident",
+          contactNumber: "",
+          birthDate: "1946-06-21",
+          address: "Purok 4, Luna St.",
+          verified: false,
+          strikes: 0,
+          at: "2026-12-11 08:15",
+          tok: { c: "R4TD-58WB", x: Infinity },
+        },
+        {
+          id: 8,
+          fullName: "Carlo Mendoza",
+          email: "carlo@example.com",
+          role: "Resident",
+          contactNumber: "09223334444",
+          birthDate: "1991-09-30",
+          address: "Purok 1, Mabini St.",
+          verified: true,
+          verifiedBy: 2,
+          verifiedAt: "2026-10-02 11:00",
+          strikes: 3,
+          at: "2026-10-01 09:00",
+        },
+      ];
+      var R = [
+        {
+          id: 5,
+          rid: 8,
+          tid: 2,
+          purpose: "Loan application",
+          status: "Expired",
+          h: [
+            ["Pending", "2026-11-20 09:00", 8, "Request submitted"],
+            ["Processing", "2026-11-20 10:00", 2, "Processing"],
+            ["Approved", "2026-11-21 09:00", 2, "Approved"],
+            ["Expired", "2026-11-28 09:00", 2, "Not claimed within 7 days"],
+          ],
+        },
+        {
+          id: 4,
+          rid: 5,
+          tid: 1,
+          purpose: "Job application",
+          status: "Pending",
+          h: [["Pending", "2026-12-10 16:20", 5, "Request submitted"]],
+        },
+        {
+          id: 3,
+          rid: 4,
+          tid: 3,
+          purpose: "Scholarship application",
+          status: "Processing",
+          h: [
+            ["Pending", "2026-12-09 11:05", 4, "Request submitted"],
+            ["Processing", "2026-12-10 08:30", 2, "Reviewing your documents"],
+          ],
+        },
+        {
+          id: 2,
+          rid: 3,
+          tid: 1,
+          purpose: "Employment requirement",
+          status: "Approved",
+          h: [
+            ["Pending", "2026-12-07 09:12", 3, "Request submitted"],
+            ["Processing", "2026-12-08 10:44", 2, "Verifying residency"],
+            [
+              "Approved",
+              "2026-12-08 15:02",
+              2,
+              "Approved. Please claim it at the barangay hall.",
+            ],
+          ],
+        },
+        {
+          id: 1,
+          rid: 3,
+          tid: 2,
+          purpose: "Bank account opening",
+          status: "Released",
+          h: [
+            ["Pending", "2026-12-03 08:41", 3, "Request submitted"],
+            ["Processing", "2026-12-03 10:20", 2, "Processing"],
+            ["Approved", "2026-12-04 13:02", 2, "Approved"],
+            ["Released", "2026-12-05 09:10", 2, "Released to resident"],
+          ],
+        },
+      ];
+      var N = [
+        {
+          id: 4,
+          rq: null,
+          uid: 1,
+          ch: "System",
+          m: "New resident Remedios Cruz is waiting for verification.",
+          read: false,
+          t: "2026-12-11 08:15",
+        },
+        {
+          id: 3,
+          rq: null,
+          uid: 2,
+          ch: "System",
+          m: "New resident Remedios Cruz is waiting for verification.",
+          read: false,
+          t: "2026-12-11 08:15",
+        },
+        {
+          id: 2,
+          rq: 2,
+          uid: 3,
+          ch: "Email",
+          m: "Your document request #0002 status has been updated to Approved.",
+          read: false,
+          t: "2026-12-08 15:02",
+        },
+        {
+          id: 1,
+          rq: 1,
+          uid: 3,
+          ch: "SMS",
+          m: "Your document request #0001 status has been updated to Released.",
+          read: true,
+          t: "2026-12-05 09:10",
+        },
+      ];
+      var me = null,
+        v = "",
+        sel = null,
+        vsel = null,
+        flt = -1,
+        dr = 0,
+        reg = 0,
+        role = "Resident",
+        pk = 0,
+        cf = "",
+        sT = 0,
+        sU = 0,
+        sW = 0,
+        sz = 0,
+        tm = 0,
+        vq = "";
+      var $ = (s) => document.querySelector(s);
+      var esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      var ty = (i) => T.find((t) => t.id == i),
+        us = (i) =>
+          U.find((u) => u.id == i) || {
+            fullName: "Unknown",
+            email: "",
+            contactNumber: "",
+          },
+        rq = (i) => R.find((r) => r.id == i);
+      var ref = (i) => "#" + ("000" + i).slice(-4),
+        si = (s) => S.indexOf(s),
+        mx = (a) => a.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+      var fin = (r) => !S.includes(r.status) || r.status == "Released",
+        opn = (u) => R.filter((r) => r.rid == u.id && !fin(r)),
+        rz = (u) => (u.strikes || 0) >= 3,
+        staff = () => U.filter((u) => u.role != "Resident"),
+        pendU = () => U.filter((u) => u.role == "Resident" && !u.verified);
+      var addD = (t, n) => {
+        var d = new Date(t.replace(" ", "T") + ":00Z");
+        d.setUTCDate(d.getUTCDate() + n);
+        return d.toISOString().slice(0, 10);
+      };
+      var age = (b) => {
+        var d = new Date(b),
+          n = new Date(),
+          a = n.getFullYear() - d.getFullYear();
+        if (n < new Date(n.getFullYear(), d.getMonth(), d.getDate())) a--;
+        return a;
+      };
+      var now = () => new Date().toISOString().slice(0, 16).replace("T", " ");
+      var ntf = (uid, r, ch, m) =>
+        N.unshift({
+          id: mx(N),
+          rq: r,
+          uid: uid,
+          ch: ch,
+          m: m,
+          read: false,
+          t: now(),
+        });
+      var st = (s) =>
+        '<span class="st s' +
+        (S.includes(s) ? si(s) : 4) +
+        '"><i></i>' +
+        s +
+        "</span>";
+      var lab = (l, h, c) =>
+        "<div" +
+        (c ? ' class="' + c + '"' : "") +
+        '><label class="m lab">' +
+        l +
+        "</label>" +
+        h +
+        "</div>";
+      var inp = (id, l, x, c) =>
+        lab(l, '<input class="in" id="' + id + '" ' + (x || "") + ">", c);
+      var sel2 = (id, l, o, c) =>
+        lab(
+          l,
+          '<select class="in" id="' +
+            id +
+            '">' +
+            o
+              .map(
+                (x) =>
+                  "<option" +
+                  (Array.isArray(x) ? ' value="' + x[0] + '"' : "") +
+                  ">" +
+                  (Array.isArray(x) ? x[1] : x) +
+                  "</option>",
+              )
+              .join("") +
+            "</select>",
+          c,
+        );
+      var stats = (a) =>
+        '<div class="sts">' +
+        a
+          .map(
+            (x, i) =>
+              '<div class="rv" style="--i:' +
+              (i + 2) +
+              '"><b data-n="' +
+              x[0] +
+              '">' +
+              x[0] +
+              '</b><span class="m">' +
+              x[1] +
+              "</span></div>",
+          )
+          .join("") +
+        "</div>";
+      var qrs = (t) => {
+        try {
+          var q = qrcode(0, "M");
+          q.addData(t);
+          q.make();
+          var n = q.getModuleCount(),
+            d = "";
+          for (var r = 0; r < n; r++)
+            for (var c = 0; c < n; c++)
+              if (q.isDark(r, c)) d += "M" + c + " " + r + "h1v1h-1z";
+          return (
+            '<svg viewBox="-2 -2 ' +
+            (n + 4) +
+            " " +
+            (n + 4) +
+            '" shape-rendering="crispEdges"><rect x="-2" y="-2" width="' +
+            (n + 4) +
+            '" height="' +
+            (n + 4) +
+            '" fill="#fff"/><path d="' +
+            d +
+            '" fill="#000"/></svg>'
+          );
+        } catch (e) {
+          return '<div class="em m">QR unavailable</div>';
+        }
+      };
+      var code = () => {
+        var a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789",
+          s = "";
+        for (var i = 0; i < 8; i++)
+          s += a[Math.floor(Math.random() * a.length)];
+        return s.slice(0, 4) + "-" + s.slice(4);
+      };
+      var gen = () => {
+        me.tok = { c: code(), x: Date.now() + 9e5 };
+      };
+      function row(r, i, sf) {
+        var a =
+          sf && !fin(r)
+            ? '<button class="ab" data-a="adv" data-i="' +
+              r.id +
+              '">' +
+              S[si(r.status) + 1] +
+              " →</button>"
+            : "<span>→</span>";
+        return (
+          '<div class="rw rv" style="--i:' +
+          i +
+          '" data-a="open" data-i="' +
+          r.id +
+          '"><span class="m">' +
+          ref(r.id) +
+          '</span><span class="nm">' +
+          ty(r.tid).documentName +
+          (sf ? "<small>" + esc(us(r.rid).fullName) + "</small>" : "") +
+          "</span>" +
+          st(r.status) +
+          '<span class="m">' +
+          r.h[0][1].slice(0, 10) +
+          "</span>" +
+          a +
+          "</div>"
+        );
+      }
+      var rows = (l, sf) =>
+        l.map((r, i) => row(r, i + 4, sf)).join("") ||
+        '<div class="em m">Nothing here yet.</div>';
+      var del = (k) => (cf == k ? "Confirm delete" : "Delete");
+      var ban = () =>
+        rz(me)
+          ? '<div class="bn rv" style="--i:2">Your account is restricted after 3 unclaimed documents, so you cannot submit new requests. Please visit the barangay hall to have it lifted.</div>'
+          : me.strikes
+            ? '<div class="bn w rv" style="--i:2">You have ' +
+              me.strikes +
+              " of 3 strikes for unclaimed documents. Please claim approved documents on time.</div>"
+            : "";
+      var hd = () => {
+        var r = me.role,
+          nv =
+            r == "Resident"
+              ? me.verified
+                ? [
+                    ["requests", "Requests"],
+                    ["new", "New request"],
+                  ]
+                : [["vfy", "Verify account"]]
+              : [
+                  ["queue", "Queue"],
+                  ["verify", "Verification (" + pendU().length + ")"],
+                  ["types", "Documents"],
+                ].concat(r == "Admin" ? [["users", "Users"]] : []),
+          u = N.filter((n) => n.uid == me.id && !n.read).length;
+        return (
+          '<div class="hd"><div class="lg">BCRTS<b>.</b></div>' +
+          nv
+            .map(
+              (n) =>
+                '<button class="nv m' +
+                (v == n[0] ||
+                (v == "detail" && n == nv[0]) ||
+                (v == "vdet" && n[0] == "verify")
+                  ? " on"
+                  : "") +
+                '" data-a="nav" data-i="' +
+                n[0] +
+                '">' +
+                n[1] +
+                "</button>",
+            )
+            .join("") +
+          '<div class="sp"></div><button class="nv m" data-a="bell">Notifications [<span id="bl">' +
+          u +
+          '</span>]</button><div class="m">' +
+          esc(me.fullName) +
+          " / " +
+          r +
+          '</div><button class="nv m' +
+          (v == "settings" ? " on" : "") +
+          '" data-a="nav" data-i="settings">Settings</button><button class="nv m" data-a="out">Sign out</button></div>'
+        );
+      };
+      var home = () => {
+        var m = R.filter((r) => r.rid == me.id);
+        return (
+          '<h1 class="ti rv">Good day,<br><em>' +
+          esc(me.fullName.split(" ")[0]) +
+          ".</em></h1>" +
+          ban() +
+          stats([
+            [m.filter((r) => !fin(r)).length, "In progress"],
+            [
+              m.filter((r) => r.status == "Approved").length,
+              "Ready to collect",
+            ],
+            [m.length, "All requests"],
+          ]) +
+          '<div class="lb m rv" style="--i:3">Your requests</div>' +
+          rows(m)
+        );
+      };
+      var queue = () => {
+        var c = (s) => R.filter((r) => r.status == S[s]).length,
+          l =
+            flt < 0
+              ? R
+              : flt == 4
+                ? R.filter((r) => !S.includes(r.status))
+                : R.filter((r) => r.status == S[flt]);
+        return (
+          '<h1 class="ti rv">Queue,<br><em>' +
+          c(0) +
+          " waiting.</em></h1>" +
+          stats([
+            [c(0), "Pending"],
+            [c(1), "Processing"],
+            [c(2), "Approved"],
+          ]) +
+          '<div class="tb rv" style="--i:3">' +
+          [-1, 0, 1, 2, 3, 4]
+            .map(
+              (s) =>
+                '<button class="m' +
+                (s == flt ? " on" : "") +
+                '" data-a="flt" data-i="' +
+                s +
+                '">' +
+                (s < 0 ? "All" : s == 4 ? "Closed" : S[s]) +
+                "</button>",
+            )
+            .join("") +
+          "</div>" +
+          rows(l, 1)
+        );
+      };
+      var form = () =>
+        '<h1 class="ti rv">New<br><em>request.</em></h1>' +
+        ban() +
+        '<div class="lb m rv" style="--i:2">01 — Choose a document · up to 2 open requests, one per document</div>' +
+        T.filter((t) => t.isAvailable)
+          .map(
+            (t, i) =>
+              '<div class="rw dc rv' +
+              (pk == t.id ? " on" : "") +
+              '" style="--i:' +
+              (i + 3) +
+              '" data-a="pick" data-i="' +
+              t.id +
+              '"><span class="m">0' +
+              (i + 1) +
+              '</span><span class="nm">' +
+              esc(t.documentName) +
+              "<small>" +
+              esc(t.description) +
+              '</small></span><span class="m">' +
+              (t.processingTime ? "Ready in " + esc(t.processingTime) : "") +
+              '</span><span class="ck"></span></div>',
+          )
+          .join("") +
+        '<div class="lb m">02 — Purpose of the request</div><div class="fg"><textarea class="in" id="pu" maxlength="255" placeholder="Example: Local employment application at XYZ Corp"></textarea></div><button class="bg" data-a="sub"><span>Submit request</span><b>→</b></button>';
+      var detail = () => {
+        var r = rq(sel),
+          t = ty(r.tid),
+          u = us(r.rid),
+          sf = me.role != "Resident",
+          h = r.h[r.h.length - 1],
+          rc = Math.max.apply(
+            null,
+            r.h.map((x) => si(x[0])),
+          ),
+          ap_ = r.h.find((x) => x[0] == "Approved"),
+          cl = !S.includes(r.status),
+          d = [
+            ["Document", esc(t.documentName)],
+            ["Processing time", esc(t.processingTime || "—")],
+            ["Resident", esc(u.fullName)],
+            sf
+              ? [
+                  "Contact",
+                  esc(u.email) +
+                    (u.contactNumber ? " · " + esc(u.contactNumber) : ""),
+                ]
+              : 0,
+            ["Purpose", esc(r.purpose)],
+            ["Latest remark", esc(h[3])],
+            r.status == "Approved" ? ["Claim by", addD(ap_[1], 7)] : 0,
+            ["Status", st(r.status)],
+          ].filter(Boolean),
+          ns = N.filter((x) => x.rq == r.id && x.uid == r.rid);
+        return (
+          '<button class="bk m" data-a="back">← Back</button><div class="dg"><div><div class="m" style="color:var(--mut)">Request</div><h1 class="ref rv">' +
+          ref(r.id) +
+          '</h1></div><div class="dl">' +
+          d
+            .map(
+              (x) =>
+                '<div><span class="m">' +
+                x[0] +
+                "</span><span>" +
+                x[1] +
+                "</span></div>",
+            )
+            .join("") +
+          "</div></div>" +
+          (cl
+            ? '<div class="bn" style="margin-top:20px">This request was ' +
+              r.status.toLowerCase() +
+              ". " +
+              esc(h[3]) +
+              "</div>"
+            : "") +
+          '<div class="lb m">Progress</div><div class="tk"><div class="fl" data-w="' +
+          (rc + 1) * 25 +
+          '"></div></div><div class="tl">' +
+          S.map((s, i) => {
+            var e = r.h.find((x) => x[0] == s);
+            return (
+              '<div class="' +
+              (i <= rc ? "" : "no") +
+              '"><div class="m">0' +
+              (i + 1) +
+              '</div><div class="n">' +
+              s +
+              '</div><div class="m x">' +
+              (e ? e[1] : "—") +
+              "</div></div>"
+            );
+          }).join("") +
+          "</div>" +
+          (sf && !fin(r)
+            ? '<div class="lb m">Remarks for the resident (optional, required to reject)</div><div class="fg"><input class="in" id="rm" maxlength="255" placeholder="Example: Please bring a valid ID when claiming"></div>' +
+              (r.status == "Approved"
+                ? '<p class="em" style="padding-top:0">Before releasing, check that the claimant’s ID matches the name on this request.</p>'
+                : "") +
+              '<button class="bg" data-a="adv" data-i="' +
+              r.id +
+              '"><span>Advance to ' +
+              S[si(r.status) + 1] +
+              '</span><b>→</b></button><div class="fg" style="padding-top:20px;display:flex;gap:12px;flex-wrap:wrap">' +
+              (si(r.status) < 2
+                ? '<button class="ab x" data-a="rej" data-i="' +
+                  r.id +
+                  '">Reject request</button>'
+                : '<button class="ab x" data-a="exp" data-i="' +
+                  r.id +
+                  '">Mark as not claimed (adds a strike)</button>') +
+              "</div>"
+            : "") +
+          (!sf && r.status == P
+            ? '<div class="fg" style="padding-top:24px"><button class="ab x" data-a="cnl" data-i="' +
+              r.id +
+              '">' +
+              (cf == "c" + r.id ? "Confirm cancel" : "Cancel request") +
+              "</button></div>"
+            : "") +
+          '<div class="lb m">Status history</div>' +
+          r.h
+            .slice()
+            .reverse()
+            .map(
+              (x) =>
+                '<div class="rw nh h3"><span class="m">' +
+                x[1] +
+                "</span><span>" +
+                x[0] +
+                "</span><span>" +
+                esc(x[3]) +
+                '<span class="sm">' +
+                esc(us(x[2]).fullName) +
+                "</span></span></div>",
+            )
+            .join("") +
+          '<div class="lb m">Notifications for this request</div>' +
+          (ns
+            .map(
+              (x) =>
+                '<div class="rw nh h3"><span class="m">' +
+                x.t +
+                '</span><span class="m">' +
+                x.ch +
+                "</span><span>" +
+                esc(x.m) +
+                "</span></div>",
+            )
+            .join("") || '<div class="em m">None yet.</div>') +
+          (me.role == "Admin"
+            ? '<div class="fg" style="padding-top:24px"><button class="ab x" data-a="dreq" data-i="' +
+              r.id +
+              '">' +
+              (cf == "r" + r.id ? "Confirm delete" : "Delete request") +
+              "</button></div>"
+            : "")
+        );
+      };
+      var vfy = () => {
+        if (!me.tok) gen();
+        var dead = me.tok.x < Date.now();
+        return (
+          '<h1 class="ti rv">Verify your<br><em>account.</em></h1><div class="vf rv" style="--i:2"><div class="qr' +
+          (dead ? " dead" : "") +
+          '">' +
+          qrs("bcrts://verify/" + me.tok.c) +
+          '</div><div><div class="m lab">Your one-time code</div><div class="cd">' +
+          me.tok.c +
+          '</div><div class="m lab" style="margin:12px 0 16px">' +
+          (dead
+            ? "This code has expired."
+            : 'Expires in <span id="cx">--:--</span>') +
+          '</div><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="ab" data-a="gen">Generate new code</button><button class="ab x" data-a="chk">I have been verified</button></div></div></div><div class="lb m">What to do</div>' +
+          [
+            "Show this code at the barangay hall.",
+            "Bring one valid ID and hand it to the staff when asked.",
+            "Staff compare your ID with your details and the barangay records, then verify your account.",
+            "After that you can request documents from anywhere. You only visit again to claim them.",
+          ]
+            .map(
+              (t, i) =>
+                '<div class="rw nh rv" style="--i:' +
+                (i + 3) +
+                '"><span class="m">0' +
+                (i + 1) +
+                '</span><span style="grid-column:2/-1;font-size:22px">' +
+                t +
+                "</span></div>",
+            )
+            .join("") +
+          '<p class="em">We do not collect or store a copy of your ID.</p>'
+        );
+      };
+      var plist = () =>
+        pendU()
+          .filter(
+            (u) =>
+              !vq ||
+              (u.fullName + u.email).toLowerCase().includes(vq.toLowerCase()),
+          )
+          .map(
+            (u, i) =>
+              '<div class="rw rv" style="--i:' +
+              (i + 4) +
+              '" data-a="vopen" data-i="' +
+              u.id +
+              '"><span class="m">0' +
+              (i + 1) +
+              '</span><span class="nm">' +
+              esc(u.fullName) +
+              "<small>" +
+              esc(u.email) +
+              '</small></span><span class="m">Born ' +
+              esc(u.birthDate || "—") +
+              '</span><span class="m">' +
+              (u.at || "").slice(0, 10) +
+              "</span><span>Review →</span></div>",
+          )
+          .join("") ||
+        '<div class="em m">No residents waiting for verification.</div>';
+      var verify = () => {
+        var rs = U.filter((u) => u.role == "Resident"),
+          ss = rs.filter((u) => u.strikes > 0);
+        return (
+          '<h1 class="ti rv">Verify<br><em>residents.</em></h1>' +
+          stats([
+            [pendU().length, "Waiting"],
+            [rs.filter((u) => u.verified).length, "Verified"],
+            [rs.filter(rz).length, "Restricted"],
+          ]) +
+          '<div class="lb m">Scan the resident’s QR code</div><div class="fg" style="display:flex;gap:12px;flex-wrap:wrap"><input class="in" id="sc" placeholder="Scanner input or typed code, e.g. K7M2-9QXA" style="flex:1;min-width:240px"><button class="ab" data-a="scan">Open</button></div><div class="lb m">Or search residents waiting for verification</div><div class="fg"><input class="in" id="vq" placeholder="Search by name or email" value="' +
+          esc(vq) +
+          '"></div><div id="vl">' +
+          plist() +
+          '</div><div class="lb m">Walk-in residents (elders or people without a phone)</div><div class="fg"><button class="ab" data-a="addw">' +
+          (sW ? "Close form" : "+ Register and verify a walk-in resident") +
+          "</button></div>" +
+          (sW
+            ? '<div class="gr">' +
+              inp("wn", "Full name", "maxlength=100") +
+              inp("wb", "Birth date", "type=date") +
+              inp("wa", "Address (purok, street)", "maxlength=150", "full") +
+              inp("wc", "Contact number (optional)", "maxlength=20") +
+              inp("we", "Email", "maxlength=150") +
+              inp(
+                "wp",
+                "Temporary password (12–72 characters)",
+                "type=password maxlength=72",
+                "full",
+              ) +
+              '</div><button class="bg" data-a="mkw"><span>Register and verify</span><b>→</b></button>'
+            : "") +
+          '<div class="lb m">Strikes and restrictions</div>' +
+          (ss
+            .map(
+              (u, i) =>
+                '<div class="rw nh"><span class="m">0' +
+                (i + 1) +
+                '</span><span class="nm">' +
+                esc(u.fullName) +
+                "<small>" +
+                esc(u.email) +
+                '</small></span><span class="st s' +
+                (rz(u) ? 4 : 0) +
+                '"><i></i>' +
+                (rz(u) ? "Restricted" : "Strikes " + u.strikes + "/3") +
+                '</span><span></span><button class="ab" data-a="lift" data-i="' +
+                u.id +
+                '">' +
+                (rz(u) ? "Lift restriction" : "Clear strikes") +
+                "</button></div>",
+            )
+            .join("") || '<div class="em m">No strikes recorded.</div>')
+        );
+      };
+      var vdet = () => {
+        var u = us(vsel);
+        return (
+          '<button class="bk m" data-a="vback">← Back</button><div class="dg"><div><div class="m" style="color:var(--mut)">Resident</div><h1 class="ref rv" style="font-size:clamp(36px,6vw,80px)">' +
+          esc(u.fullName) +
+          '</h1></div><div class="dl">' +
+          [
+            [
+              "Birth date",
+              esc(u.birthDate || "—") +
+                (u.birthDate ? " · " + age(u.birthDate) + " yrs" : ""),
+            ],
+            ["Address", esc(u.address || "—")],
+            ["Contact", esc(u.contactNumber || "—")],
+            ["Email", esc(u.email)],
+            ["Registered", (u.at || "—").slice(0, 10)],
+            [
+              "Status",
+              u.verified
+                ? '<span class="st s3"><i></i>Verified</span>'
+                : '<span class="st s0"><i></i>Not verified</span>',
+            ],
+          ]
+            .map(
+              (x) =>
+                '<div><span class="m">' +
+                x[0] +
+                "</span><span>" +
+                x[1] +
+                "</span></div>",
+            )
+            .join("") +
+          "</div></div>" +
+          (u.verified
+            ? '<p class="em">Verified by ' +
+              esc(us(u.verifiedBy).fullName) +
+              " on " +
+              u.verifiedAt +
+              ".</p>"
+            : '<div class="lb m">Ask for the resident’s valid ID, then confirm all three</div>' +
+              [
+                "The photo on the ID matches the person in front of you.",
+                "The name and birth date on the ID match the details above.",
+                "The resident is listed in the barangay records.",
+              ]
+                .map(
+                  (t) =>
+                    '<label class="cb"><input type="checkbox" class="vc"><span>' +
+                    t +
+                    "</span></label>",
+                )
+                .join("") +
+              '<button class="bg" data-a="vok"><span>Verify this resident</span><b>→</b></button>')
+        );
+      };
+      var types = () =>
+        '<h1 class="ti rv">Document<br><em>types.</em></h1><div class="fg rv" style="--i:2"><button class="ab" data-a="addt">' +
+        (sT ? "Close form" : "+ New document type") +
+        "</button></div>" +
+        (sT
+          ? '<div class="gr">' +
+            inp("dn", "Document name", "maxlength=100", "full") +
+            inp("dd", "Description (optional)", "maxlength=255", "full") +
+            sel2("da", "Availability", ["Available", "Unavailable"]) +
+            inp(
+              "dt",
+              "Processing time",
+              'maxlength=30 placeholder="Example: 3 days"',
+            ) +
+            '</div><button class="bg" data-a="mkt"><span>Create document type</span><b>→</b></button>'
+          : "") +
+        T.map(
+          (t, i) =>
+            '<div class="rw nh ty rv" style="--i:' +
+            (i + 3) +
+            '"><span class="m">0' +
+            (i + 1) +
+            '</span><span class="nm">' +
+            esc(t.documentName) +
+            "<small>" +
+            esc(t.description) +
+            '</small></span><span class="m">' +
+            (t.processingTime ? esc(t.processingTime) : "—") +
+            '</span><span class="st s' +
+            (t.isAvailable ? 3 : 0) +
+            '"><i></i>' +
+            (t.isAvailable ? "Available" : "Unavailable") +
+            '</span><span class="ac"><button class="ab" data-a="tg" data-i="' +
+            t.id +
+            '">' +
+            (t.isAvailable ? "Disable" : "Enable") +
+            "</button>" +
+            (me.role == "Admin"
+              ? '<button class="ab x" data-a="dtp" data-i="' +
+                t.id +
+                '">' +
+                del("t" + t.id) +
+                "</button>"
+              : "") +
+            "</span></div>",
+        ).join("");
+      var users = () =>
+        '<h1 class="ti rv">Users<br><em>&amp; roles.</em></h1><div class="fg rv" style="--i:2"><button class="ab" data-a="addu">' +
+        (sU ? "Close form" : "+ New user") +
+        "</button></div>" +
+        (sU
+          ? '<div class="gr">' +
+            inp("un", "Full name", "maxlength=100") +
+            inp("uc", "Contact number (optional)", "maxlength=20") +
+            inp("ue", "Email", "maxlength=150") +
+            sel2("ur", "Role", ["Resident", "Staff", "Admin"]) +
+            inp(
+              "up",
+              "Password (12–72 characters)",
+              "type=password maxlength=72",
+              "full",
+            ) +
+            '</div><button class="bg" data-a="mku"><span>Create user</span><b>→</b></button>'
+          : "") +
+        U.map(
+          (u, i) =>
+            '<div class="rw nh rv" style="--i:' +
+            (i + 3) +
+            '"><span class="m">0' +
+            (i + 1) +
+            '</span><span class="nm">' +
+            esc(u.fullName) +
+            "<small>" +
+            esc(u.email) +
+            (u.role == "Resident"
+              ? u.verified
+                ? " · Verified"
+                : " · Not verified"
+              : "") +
+            '</small></span><span class="m">' +
+            esc(u.contactNumber || "No number") +
+            '</span><select data-u="' +
+            u.id +
+            '"' +
+            (u.id == me.id ? " disabled" : "") +
+            ">" +
+            ["Resident", "Staff", "Admin"]
+              .map(
+                (r) =>
+                  "<option" +
+                  (r == u.role ? " selected" : "") +
+                  ">" +
+                  r +
+                  "</option>",
+              )
+              .join("") +
+            "</select>" +
+            (u.id == me.id
+              ? '<span class="m">You</span>'
+              : '<button class="ab x" data-a="dus" data-i="' +
+                u.id +
+                '">' +
+                del("u" + u.id) +
+                "</button>") +
+            "</div>",
+        ).join("");
+      var opts = (k, a, c) =>
+        '<div class="rg" style="margin-bottom:0">' +
+        a
+          .map(
+            (x, i) =>
+              "<button" +
+              (i == c ? ' class="on"' : "") +
+              ' data-a="' +
+              k +
+              '" data-i="' +
+              i +
+              '">' +
+              x +
+              "</button>",
+          )
+          .join("") +
+        "</div>";
+      var settings = () =>
+        '<h1 class="ti rv">Settings,<br><em>your way.</em></h1><div class="lb m rv" style="--i:2">Text size</div><div class="fg rv" style="--i:3;max-width:720px">' +
+        opts("sz", ["Normal", "Large", "Extra large"], sz) +
+        '</div><div class="lb m rv" style="--i:4">Appearance</div><div class="fg rv" style="--i:5;max-width:720px">' +
+        opts("tm", ["Automatic", "Light", "Dark"], tm) +
+        '</div><div class="lb m rv" style="--i:6">Your profile · ' +
+        me.role +
+        (me.role == "Resident"
+          ? me.verified
+            ? " · Verified"
+            : " · Not verified"
+          : "") +
+        '</div><div class="gr">' +
+        inp(
+          "pf",
+          "Full name",
+          'maxlength=100 value="' + esc(me.fullName) + '"',
+        ) +
+        inp(
+          "pc",
+          "Contact number",
+          'maxlength=20 value="' + esc(me.contactNumber || "") + '"',
+        ) +
+        inp("pe", "Email", 'maxlength=150 value="' + esc(me.email) + '"') +
+        inp(
+          "pp",
+          "New password (optional, 12–72)",
+          "type=password maxlength=72",
+        ) +
+        (me.birthDate
+          ? '<div class="full m" style="color:var(--mut)">Birth date ' +
+            esc(me.birthDate) +
+            " · " +
+            esc(me.address || "") +
+            " — these can only be changed by barangay staff.</div>"
+          : "") +
+        '</div><button class="bg" data-a="sv"><span>Save changes</span><b>→</b></button><p class="em">Text size and appearance apply right away and are remembered on this device.</p>';
+      var drawer = () => {
+        var l = N.filter((n) => n.uid == me.id);
+        return (
+          '<aside class="dr' +
+          (dr ? " o" : "") +
+          '"><div class="dh"><span class="nm">Notifications</span><button class="m" data-a="bell">Close ×</button></div><div class="it"><button class="m" style="text-decoration:underline" data-a="mr">Mark all as read</button></div>' +
+          (l
+            .map(
+              (n) =>
+                '<button class="it" style="display:block;width:100%" data-a="nopen" data-i="' +
+                n.id +
+                '"><div class="m">' +
+                (n.read ? "" : '<i class="nw"></i>') +
+                n.ch +
+                " · " +
+                n.t +
+                "</div><div>" +
+                esc(n.m) +
+                "</div></button>",
+            )
+            .join("") || '<div class="em m">No notifications.</div>') +
+          "</aside>"
+        );
+      };
+      var auth = () => {
+        var u = U.find((x) => x.role == role && x.verified);
+        return (
+          '<div class="au"><div class="al"><div class="tp"><span class="lg">BCRTS<b>.</b></span></div><h1 class="hu"><span class="ln"><span style="--i:0">Request.</span></span><span class="ln"><span style="--i:1">Track.</span></span><span class="ln"><span style="--i:2"><em>Receive.</em></span></span></h1><p class="m">Barangay document request and tracking system</p></div><div class="ar"><div class="lb m">' +
+          (reg ? "Create resident account" : "Sign in as") +
+          "</div>" +
+          (reg
+            ? '<div class="fg"><input class="in" id="fn" maxlength="100" placeholder="Full name"></div><div class="fg"><label class="m lab">Birth date</label><input class="in" id="bd" type="date"></div><div class="fg"><input class="in" id="ad" maxlength="150" placeholder="Address (purok, street)"></div><div class="fg"><input class="in" id="ct" maxlength="20" placeholder="Contact number (optional)"></div>'
+            : '<div class="rg">' +
+              ["Resident", "Staff", "Admin"]
+                .map(
+                  (r) =>
+                    '<button class="m' +
+                    (r == role ? " on" : "") +
+                    '" data-a="role" data-i="' +
+                    r +
+                    '">' +
+                    r +
+                    "</button>",
+                )
+                .join("") +
+              "</div>") +
+          '<div class="fg"><input class="in" id="em" maxlength="150" placeholder="Email" value="' +
+          (reg ? "" : u.email) +
+          '"></div><div class="fg"><input class="in" id="pw" type="password" maxlength="72" placeholder="' +
+          (reg ? "Password (12 to 72 characters)" : "Password") +
+          '" value="' +
+          (reg ? "" : "SecurePass1234") +
+          '"></div>' +
+          (reg
+            ? '<label class="cb s"><input type="checkbox" id="cs"><span>I agree that the barangay may keep these details to process my document requests, as explained in the Privacy Notice. My account stays unverified until I show a valid ID at the barangay hall.</span></label>'
+            : "") +
+          '<button class="bg" data-a="go"><span>' +
+          (reg ? "Create account" : "Sign in") +
+          '</span><b>→</b></button><button class="m sw" data-a="reg">' +
+          (reg ? "Have an account? Sign in" : "New resident? Register") +
+          "</button></div></div>"
+        );
+      };
+      function count(e) {
+        var n = +e.dataset.n,
+          t0 = performance.now();
+        (function s(t) {
+          var p = Math.min(1, (t - t0) / 800);
+          e.textContent = Math.round(n * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(s);
+        })(t0);
+      }
+      function ap() {
+        var d = document.documentElement;
+        d.style.zoom = [1, 1.2, 1.4][sz];
+        if (tm) d.dataset.theme = ["", "light", "dark"][tm];
+        else delete d.dataset.theme;
+        try {
+          localStorage.setItem("bcrts", sz + "" + tm);
+        } catch (e) {}
+      }
+      try {
+        var q = localStorage.getItem("bcrts");
+        if (q) {
+          sz = +q[0] || 0;
+          tm = +q[1] || 0;
+          ap();
+        }
+      } catch (e) {}
+      function render(a) {
+        var A = $("#app");
+        A.className = a ? "a" : "";
+        if (!me) {
+          A.innerHTML = auth();
+          return;
+        }
+        if (me.role == "Resident" && !me.verified && v != "settings") v = "vfy";
+        var b = {
+          requests: home,
+          queue: queue,
+          new: form,
+          detail: detail,
+          types: types,
+          users: users,
+          settings: settings,
+          vfy: vfy,
+          verify: verify,
+          vdet: vdet,
+        }[v]();
+        A.innerHTML =
+          hd() +
+          "<main>" +
+          b +
+          '<div class="ft m">Barangay Document Request and Tracking System · REST /api/v1 · Demo data held in memory</div></main>' +
+          drawer();
+        requestAnimationFrame(() => {
+          var f = $(".fl");
+          if (f) f.style.width = f.dataset.w + "%";
+          if (a) document.querySelectorAll("[data-n]").forEach(count);
+        });
+      }
+      setInterval(() => {
+        var e = $("#cx");
+        if (!e || !me || !me.tok) return;
+        var s = Math.max(0, Math.round((me.tok.x - Date.now()) / 1000));
+        e.textContent = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+        if (!s) render(0);
+      }, 1000);
+      function ts(m) {
+        var e = document.createElement("div");
+        e.className = "ts m";
+        e.textContent = m;
+        document.body.appendChild(e);
+        setTimeout(() => e.remove(), 2800);
+      }
+      var okPw = (p) => p.length >= 12 && p.length <= 72,
+        okEm = (e) => /^\S+@\S+$/.test(e);
+      function login() {
+        var em = $("#em").value.trim(),
+          pw = $("#pw").value,
+          u;
+        if (!okEm(em)) return ts("email must be an email");
+        if (reg) {
+          var fn = $("#fn").value.trim(),
+            bd = $("#bd").value,
+            ad = $("#ad").value.trim();
+          if (!fn) return ts("fullName should not be empty");
+          if (!bd || new Date(bd) >= new Date())
+            return ts("Enter a valid birth date.");
+          if (ad.length < 5) return ts("Enter your address (purok, street).");
+          if (!okPw(pw)) return ts("Password must be 12 to 72 characters.");
+          if (U.some((x) => x.email == em)) return ts("Email already exists.");
+          if (!$("#cs").checked)
+            return ts("Please agree to the Privacy Notice.");
+          u = {
+            id: mx(U),
+            fullName: fn,
+            email: em,
+            role: "Resident",
+            contactNumber: $("#ct").value.trim(),
+            birthDate: bd,
+            address: ad,
+            verified: false,
+            strikes: 0,
+            at: now(),
+          };
+          U.push(u);
+          staff().forEach((x) =>
+            ntf(
+              x.id,
+              null,
+              "System",
+              "New resident " + fn + " is waiting for verification.",
+            ),
+          );
+        } else {
+          u = U.find((x) => x.email == em);
+          if (!u || !pw) return ts("Invalid email or password.");
+        }
+        me = u;
+        v =
+          me.role == "Resident" ? (me.verified ? "requests" : "vfy") : "queue";
+        reg = 0;
+        ts(
+          me.verified
+            ? "Signed in as " + me.role + "."
+            : "Account created. Please get verified at the barangay hall.",
+        );
+        render(1);
+      }
+      function setSt(r, s, m, x) {
+        r.status = s;
+        r.h.push([s, now(), me.id, m]);
+        ntf(
+          r.rid,
+          r.id,
+          "Email",
+          "Your document request " +
+            ref(r.id) +
+            " status has been updated to " +
+            s +
+            "." +
+            (x || ""),
+        );
+      }
+      function adv(i) {
+        var r = rq(i);
+        if (fin(r)) return;
+        var m = ($("#rm") || { value: "" }).value.trim(),
+          s = S[si(r.status) + 1];
+        setSt(r, s, m || "Status updated");
+        ts(ref(r.id) + " → " + s);
+        render(0);
+      }
+      function rej(i) {
+        var r = rq(i),
+          m = ($("#rm") || { value: "" }).value.trim();
+        if (!m) return ts("Add a reason in the remarks box.");
+        setSt(r, "Rejected", m, " Reason: " + m);
+        ts(ref(r.id) + " rejected.");
+        render(0);
+      }
+      function exp(i) {
+        var r = rq(i),
+          u = us(r.rid);
+        u.strikes = (u.strikes || 0) + 1;
+        setSt(
+          r,
+          "Expired",
+          "Not claimed in time",
+          " Strike " +
+            u.strikes +
+            " of 3." +
+            (rz(u)
+              ? " Your account is now restricted. Please visit the barangay hall."
+              : ""),
+        );
+        ts(u.fullName + ": strike " + u.strikes + " of 3.");
+        render(0);
+      }
+      function pick(t, i) {
+        pk = i;
+        document
+          .querySelectorAll(".dc")
+          .forEach((e) => e.classList.toggle("on", e == t));
+      }
+      function submit() {
+        var p = $("#pu").value.trim();
+        if (rz(me))
+          return ts(
+            "Your account is restricted. Please visit the barangay hall.",
+          );
+        if (!pk) return ts("Choose a document type.");
+        if (!p) return ts("purpose should not be empty");
+        if (opn(me).length >= 2)
+          return ts("You can have at most 2 open requests.");
+        if (opn(me).some((r) => r.tid == pk))
+          return ts("You already have an open request for this document.");
+        var id = mx(R);
+        R.unshift({
+          id: id,
+          rid: me.id,
+          tid: pk,
+          purpose: p,
+          status: P,
+          h: [[P, now(), me.id, "Request submitted"]],
+        });
+        ntf(
+          me.id,
+          id,
+          "Email",
+          "Your document request " + ref(id) + " has been submitted.",
+        );
+        staff().forEach((x) =>
+          ntf(
+            x.id,
+            id,
+            "System",
+            "New document request " +
+              ref(id) +
+              " (" +
+              ty(pk).documentName +
+              ") was submitted by " +
+              me.fullName +
+              ".",
+          ),
+        );
+        pk = 0;
+        ts("Request " + ref(id) + " submitted");
+        sel = id;
+        v = "detail";
+        scrollTo(0, 0);
+        render(1);
+      }
+      function tg(i) {
+        var t = ty(i),
+          n = R.filter((r) => r.tid == i && !fin(r)).length;
+        if (t.isAvailable && n)
+          return ts(
+            "Blocked: " + n + " open request" + (n > 1 ? "s" : "") + ".",
+          );
+        t.isAvailable = !t.isAvailable;
+        render(0);
+      }
+      function mkt() {
+        var n = $("#dn").value.trim();
+        if (!n) return ts("documentName should not be empty");
+        T.push({
+          id: mx(T),
+          documentName: n,
+          description: $("#dd").value.trim(),
+          isAvailable: $("#da").value == "Available",
+          processingTime: $("#dt").value.trim(),
+        });
+        sT = 0;
+        ts("Document type created.");
+        render(0);
+      }
+      function mku() {
+        var n = $("#un").value.trim(),
+          e = $("#ue").value.trim(),
+          p = $("#up").value,
+          r = $("#ur").value;
+        if (!n) return ts("fullName should not be empty");
+        if (!okEm(e)) return ts("email must be an email");
+        if (!okPw(p)) return ts("Password must be 12 to 72 characters.");
+        if (U.some((u) => u.email == e)) return ts("Email already exists.");
+        U.push({
+          id: mx(U),
+          fullName: n,
+          email: e,
+          role: r,
+          contactNumber: $("#uc").value.trim(),
+          verified: r != "Resident",
+          strikes: 0,
+          at: now(),
+        });
+        sU = 0;
+        ts("User created.");
+        render(0);
+      }
+      function mkw() {
+        var n = $("#wn").value.trim(),
+          b = $("#wb").value,
+          a = $("#wa").value.trim(),
+          e = $("#we").value.trim(),
+          p = $("#wp").value;
+        if (!n) return ts("fullName should not be empty");
+        if (!b) return ts("Enter the birth date shown on the ID.");
+        if (a.length < 5) return ts("Enter the address.");
+        if (!okEm(e)) return ts("email must be an email");
+        if (!okPw(p)) return ts("Password must be 12 to 72 characters.");
+        if (U.some((u) => u.email == e)) return ts("Email already exists.");
+        U.push({
+          id: mx(U),
+          fullName: n,
+          email: e,
+          role: "Resident",
+          contactNumber: $("#wc").value.trim(),
+          birthDate: b,
+          address: a,
+          verified: true,
+          verifiedBy: me.id,
+          verifiedAt: now(),
+          strikes: 0,
+          at: now(),
+        });
+        sW = 0;
+        ts("Registered and verified. Hand over the temporary password.");
+        render(0);
+      }
+      function sv() {
+        var n = $("#pf").value.trim(),
+          e = $("#pe").value.trim(),
+          p = $("#pp").value;
+        if (!n) return ts("fullName should not be empty");
+        if (!okEm(e)) return ts("email must be an email");
+        if (p && !okPw(p)) return ts("Password must be 12 to 72 characters.");
+        if (U.some((u) => u.email == e && u.id != me.id))
+          return ts("Email already exists.");
+        me.fullName = n;
+        me.email = e;
+        me.contactNumber = $("#pc").value.trim();
+        ts("Profile updated.");
+        render(0);
+      }
+      function scan() {
+        var c = $("#sc").value.trim().toUpperCase(),
+          u = U.find((x) => x.tok && x.tok.c == c);
+        if (!u) return ts("Code not found. Try searching by name below.");
+        if (u.tok.x < Date.now())
+          return ts("Code expired. Ask the resident to generate a new one.");
+        vsel = u.id;
+        v = "vdet";
+        scrollTo(0, 0);
+        render(1);
+      }
+      function vok() {
+        var u = us(vsel);
+        if (document.querySelectorAll(".vc:checked").length < 3)
+          return ts("Complete all three checks first.");
+        u.verified = true;
+        u.verifiedBy = me.id;
+        u.verifiedAt = now();
+        u.tok = null;
+        ntf(
+          u.id,
+          null,
+          "Email",
+          "Your account has been verified. You can now request documents.",
+        );
+        ts(u.fullName + " is now verified.");
+        render(0);
+      }
+      function dl(k, f) {
+        if (cf != k) {
+          cf = k;
+          render(0);
+          return ts("Press again to confirm.");
+        }
+        cf = "";
+        f();
+        render(0);
+      }
+      function bell() {
+        dr = !dr;
+        $(".dr").classList.toggle("o", dr);
+      }
+      var A = {
+        th: () => {
+          tm =
+            tm == 2 ||
+            (!tm && matchMedia("(prefers-color-scheme:dark)").matches)
+              ? 1
+              : 2;
+          ap();
+        },
+        sz: (i) => {
+          sz = +i;
+          ap();
+          render(0);
+        },
+        tm: (i) => {
+          tm = +i;
+          ap();
+          render(0);
+        },
+        role: (i) => {
+          role = i;
+          render(0);
+        },
+        reg: () => {
+          reg = !reg;
+          render(0);
+        },
+        go: login,
+        out: () => {
+          me = null;
+          v = "";
+          dr = 0;
+          render(1);
+        },
+        nav: (i) => {
+          v = i;
+          flt = -1;
+          pk = 0;
+          sT = sU = sW = 0;
+          cf = "";
+          dr = 0;
+          scrollTo(0, 0);
+          render(1);
+        },
+        open: (i) => {
+          sel = +i;
+          v = "detail";
+          cf = "";
+          scrollTo(0, 0);
+          render(1);
+        },
+        back: () => {
+          v = me.role == "Resident" ? "requests" : "queue";
+          render(1);
+        },
+        flt: (i) => {
+          flt = +i;
+          render(0);
+        },
+        adv: (i) => adv(+i),
+        rej: (i) => rej(+i),
+        exp: (i) => exp(+i),
+        cnl: (i) =>
+          dl("c" + i, () => {
+            setSt(rq(+i), "Cancelled", "Cancelled by resident");
+            ts("Request cancelled.");
+          }),
+        pick: (i, t) => pick(t, +i),
+        sub: submit,
+        tg: (i) => tg(+i),
+        bell: bell,
+        addt: () => {
+          sT = !sT;
+          render(0);
+        },
+        addu: () => {
+          sU = !sU;
+          render(0);
+        },
+        addw: () => {
+          sW = !sW;
+          render(0);
+        },
+        mkt: mkt,
+        mku: mku,
+        mkw: mkw,
+        sv: sv,
+        scan: scan,
+        vok: vok,
+        gen: () => {
+          gen();
+          render(0);
+        },
+        chk: () => {
+          if (me.verified) {
+            v = "requests";
+            ts("Your account is verified.");
+            render(1);
+          } else ts("Not verified yet. Please visit the barangay hall.");
+        },
+        vopen: (i) => {
+          vsel = +i;
+          v = "vdet";
+          scrollTo(0, 0);
+          render(1);
+        },
+        vback: () => {
+          v = "verify";
+          render(1);
+        },
+        lift: (i) => {
+          var u = us(+i);
+          u.strikes = 0;
+          ntf(
+            u.id,
+            null,
+            "Email",
+            "Your strikes and restriction were cleared by barangay staff.",
+          );
+          ts("Cleared for " + u.fullName + ".");
+          render(0);
+        },
+        mr: () => {
+          N.forEach((n) => {
+            if (n.uid == me.id) n.read = true;
+          });
+          render(0);
+        },
+        nopen: (i) => {
+          var n = N.find((x) => x.id == i);
+          n.read = true;
+          dr = 0;
+          if (n.rq) {
+            sel = n.rq;
+            v = "detail";
+          } else v = me.role == "Resident" ? "requests" : "verify";
+          scrollTo(0, 0);
+          render(1);
+        },
+        dtp: (i) => {
+          var n = R.filter((r) => r.tid == i).length;
+          if (n)
+            return ts(
+              "Blocked: " +
+                n +
+                " request" +
+                (n > 1 ? "s" : "") +
+                " use this document.",
+            );
+          dl("t" + i, () => {
+            T = T.filter((x) => x.id != i);
+            ts("Document type deleted.");
+          });
+        },
+        dus: (i) =>
+          dl("u" + i, () => {
+            U = U.filter((x) => x.id != i);
+            R = R.filter((r) => r.rid != i);
+            N = N.filter((n) => n.uid != i);
+            ts("User deleted.");
+          }),
+        dreq: (i) =>
+          dl("r" + i, () => {
+            R = R.filter((r) => r.id != i);
+            N = N.filter((n) => n.rq != i);
+            v = "queue";
+            ts("Request deleted.");
+          }),
+      };
+      document.addEventListener("click", (e) => {
+        var t = e.target.closest("[data-a]");
+        if (t && A[t.dataset.a]) A[t.dataset.a](t.dataset.i, t);
+      });
+      document.addEventListener("change", (e) => {
+        var t = e.target,
+          u = t.dataset.u != null && us(+t.dataset.u);
+        if (u) {
+          u.role = t.value;
+          ts("Role updated to " + t.value + ".");
+        }
+      });
+      document.addEventListener("input", (e) => {
+        if (e.target.id == "vq") {
+          vq = e.target.value;
+          $("#vl").innerHTML = plist();
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key == "Enter" &&
+          /^(em|pw|fn|ct|bd|ad)$/.test(e.target.id) &&
+          !me
+        )
+          login();
+        if (e.key == "Enter" && e.target.id == "sc") scan();
+      });
+      render(1);
+    </script>
+  </body>
+</html>
