@@ -9,6 +9,7 @@ import { DocumentTypesModule } from './document-types/document-types.module.js';
 import { DocumentRequestsModule } from './document-requests/document-requests.module.js';
 import { RequestStatusHistoryModule } from './request-status-history/request-status-history.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
+import { MigrationService } from './common/migrations/migration.service.js';
 
 @Module({
   imports: [
@@ -25,7 +26,7 @@ import { NotificationsModule } from './notifications/notifications.module.js';
         password: config.get<string>('DB_PASSWORD', ''),
         database: config.get<string>('DB_DATABASE', 'barangay_document_db'),
         autoLoadEntities: true,
-        synchronize: config.get<string>('DB_SYNCHRONIZE', 'true') === 'true',
+        synchronize: config.get<string>('DB_SYNCHRONIZE', 'false') === 'true',
         timezone: 'Z',
       }),
     }),
@@ -37,6 +38,6 @@ import { NotificationsModule } from './notifications/notifications.module.js';
     NotificationsModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, MigrationService],
 })
 export class AppModule {}
